@@ -1,0 +1,55 @@
+{
+  "required_core_terms": [
+    "ToneSafe",
+    "speech watermarks",
+    "lexical tone",
+    "paired tone error rate",
+    "F0 contour",
+    "voiced nucleus",
+    "Redwing",
+    "SimpleMark"
+  ],
+  "required_equations": [
+    "paired TER",
+    "human TER",
+    "F0 cents loss",
+    "tone posterior KL",
+    "residual band penalty",
+    "embedder/detector objective",
+    "bit accuracy",
+    "CER",
+    "TPR/FPR",
+    "MOS"
+  ],
+  "required_algorithm_names": [
+    "ToneSafe training and evaluation"
+  ],
+  "required_theorem_directions": [],
+  "required_experiment_variables": [
+    "language",
+    "dataset",
+    "watermark",
+    "seed",
+    "tone",
+    "voicing and alignment coverage",
+    "loss ablation",
+    "attack family and severity",
+    "adaptive targeting",
+    "payload bits",
+    "clean operating point",
+    "human subset"
+  ],
+  "required_baselines": [
+    "AudioSeal",
+    "WavMark",
+    "Timbre",
+    "SimpleMark"
+  ],
+  "forbidden_topic_drifts": [
+    "anchor reimplementation as primary contribution",
+    "new central domain or attack family",
+    "dropping adaptive evaluation or loss ablations",
+    "theory-first paper",
+    "fabricated findings"
+  ]
+}

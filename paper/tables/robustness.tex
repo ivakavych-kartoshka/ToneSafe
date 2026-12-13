@@ -1,0 +1,13 @@
+\begin{table*}[t]
+\centering\small
+\caption{\textbf{Payload recovery is reported independently for each channel family.}
+Cells hold BA (\%) averaged equally over the registered severities within a family. Two blocks keep the languages separate. Presence, false alarms, and quality validity are separate exports. \ifRobustnessReady\else\placeholdercaption\fi}
+\label{tab:robustness}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+Language & Method & MP3 $\uparrow$ & Opus $\uparrow$ & Resampling $\uparrow$ & Pitch $\uparrow$ & Voice conversion $\uparrow$\\
+\midrule
+% Generated from verified observations by code/protocol.py export.
+\input{results/robustness_rows}
+\end{tabular*}
+\end{table*}

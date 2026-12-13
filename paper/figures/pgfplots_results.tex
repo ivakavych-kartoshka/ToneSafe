@@ -1,0 +1,42 @@
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[tone plot,width=.84\textwidth,height=5.1cm,ylabel={Paired TER (\%)},
+ ymin=0,ymax=\AblationYMax,xmin=-.5,xmax=6.5,xtick={0,1,2,3,4,5,6},
+ xticklabels={Full,Drop $F_0$,Drop tone,Drop band,No tone losses,No residual,No aug.},
+ legend style={at={(.02,.97)},anchor=north west},legend columns=2,x tick label style={rotate=18,anchor=east}]
+\ifAblationViData\addplot+[ToneBlue,solid,mark=square*] table[x=condition,y=vi,col sep=comma] {results/ablation.csv};\else\addlegendimage{ToneBlue,solid,mark=square*}\fi
+\addlegendentry{Vietnamese}
+\ifAblationZhData\addplot+[ToneGreen,dashed,mark=*] table[x=condition,y=zh,col sep=comma] {results/ablation.csv};\else\addlegendimage{ToneGreen,dashed,mark=*}\fi
+\addlegendentry{Mandarin}
+\end{axis}
+\end{tikzpicture}
+\ifAblationReady\else\par\smallskip{\footnotesize\placeholder}\fi
+\caption{\textbf{Each training component has a matched comparison.}
+The display uses automatic pre-attack TER in both languages. The full ablation table also reports human TER and BA where available.}
+\label{fig:ablation}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[tone plot,width=.47\textwidth,height=4.85cm,name=advi,title={Vietnamese},
+ xlabel={Absolute shift (semitones)},ylabel={Bit accuracy (\%)},ymin=0,ymax=100,
+ xmin=-.1,xmax=3.1,xtick={0,1,2,3},legend pos=south west]
+\ifAdaptiveGlobalViData\addplot+[ToneSlate,dashed,mark=square*] table[x=shift,y=global_vi,col sep=comma] {results/adaptive.csv};\else\addlegendimage{ToneSlate,dashed,mark=square*}\fi
+\addlegendentry{Global}
+\ifAdaptiveTargetViData\addplot+[ToneRust,solid,mark=triangle*] table[x=shift,y=target_vi,col sep=comma] {results/adaptive.csv};\else\addlegendimage{ToneRust,solid,mark=triangle*}\fi
+\addlegendentry{Protected nuclei}
+\end{axis}
+\begin{axis}[tone plot,at={(advi.east)},anchor=west,xshift=.60cm,width=.47\textwidth,height=4.85cm,
+ title={Mandarin},yticklabels={},xlabel={Absolute shift (semitones)},ymin=0,ymax=100,
+ xmin=-.1,xmax=3.1,xtick={0,1,2,3}]
+\ifAdaptiveGlobalZhData\addplot+[ToneSlate,dashed,mark=square*] table[x=shift,y=global_zh,col sep=comma] {results/adaptive.csv};\else\addlegendimage{ToneSlate,dashed,mark=square*}\fi
+\ifAdaptiveTargetZhData\addplot+[ToneRust,solid,mark=triangle*] table[x=shift,y=target_zh,col sep=comma] {results/adaptive.csv};\else\addlegendimage{ToneRust,solid,mark=triangle*}\fi
+\end{axis}
+\end{tikzpicture}
+\ifAdaptiveReady\else\par\smallskip{\footnotesize\placeholder}\fi
+\caption{\textbf{The protected-band comparison holds shift magnitude fixed.}
+Compare global and nucleus-targeted shifts at the same magnitudes. The displayed BA includes all eligible payloads. Companion outputs report attack-only tone damage, presence detection and validity-filtered recovery.}
+\label{fig:adaptive}
+\end{figure*}

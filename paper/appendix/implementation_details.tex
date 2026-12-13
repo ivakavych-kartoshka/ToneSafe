@@ -1,0 +1,35 @@
+\section{Implementation and Data Protocol}
+\label{app:data}
+\input{figures/fig_threat_model}
+\input{figures/fig_pipeline}
+\input{figures/fig_experimental_setup}
+
+\paragraph{Corpus ledger.}
+VIVOS is released at Zenodo under CC BY-NC-SA 4.0 \citep{vivosdata}. Its published corpus-level headline is approximately 15 hours. AISHELL-1's OpenSLR release lists Apache 2.0, 178 hours and 400 speakers \citep{aishellrelease}. The VietMed paper reports 16 labelled hours and approximately 1,000 unlabelled hours \citep{vietmed}. Audit individual labelled items and the version-specific dataset card before admitting them to this study. A repository licence does not settle the terms for the underlying medical recordings. Report raw, eligible, and scored counts for every corpus, including reasons for exclusion. Keep generated data beside the corpus ledger with the checkpoint licence, reference voice provenance, and release eligibility. Record minutes after resampling, sample-rate metadata and data hashes.
+
+\paragraph{Split construction.}
+Use original train/test splits wherever a speaker-disjoint partition is defined. Within training data, assign speakers deterministically to train, development, and calibration. Fit the teacher and independent scorer with disjoint speaker subsets within the train pool and use disjoint development portions for thresholds. If a speaker identity is unavailable, keep source IDs and potential overlaps grouped, use the corpus only as a descriptive test stratum, and disable population-level speaker inference. Check source text overlap in synthetic prompts and audio fingerprints across all split boundaries. Record label rules and audit examples for Vietnamese orthographic normalization and Mandarin polyphonic graphemes. Keep the scoring inventory and rendered examples separate from any training-dependent label decisions.
+
+\paragraph{Starting configuration.}
+Use a 16\,kHz waveform and four-second crops with an effective batch size of 24, obtained with microbatch size 6 and four gradient accumulation steps. Avoid edge-truncated nuclei in the tone loss. Use AdamW \citep{adamw}, starting learning rate $3\times10^{-4}$, three seeds (17, 31, 47), and an initial budget of 25{,}000 optimizer steps per run. Save checkpoints according to a dev-only joint criterion, first requiring the clean detector setting and then selecting low TER within a matched BA window. Record exact channel draw probabilities and dev hyperparameter grids before test scoring. Check $\lambda_f,\lambda_t,\lambda_b\in\{0.1,0.3,1\}$ one at a time around a shared center and keep the residual coefficient fixed within matched variants. These are starting settings. Determine fit and memory on a short local profiling run before starting the full matrix.
+
+\paragraph{Pitch details.}
+Use pre-registered pitch bounds of 50--500\,Hz and a 10\,ms hop. Cache clean pitch and clean classifier targets with the aligner and model versions. During training choose a nine-bin local soft readout centered on the clean peak and record when it falls near the domain edge. Clamp logits or activations only for numerical stability. On dev, check voiced-frame miss rates, absolute cents differences, and octave flips using the unrestricted evaluation decoder. Check with a different pitch estimator during development \citep{pyin}. Pregenerate aligned training transformations in chunks where online CPU saturation prevents stable GPU utilization. Accumulate gradients in float32 where the spectral ratios are sensitive to overflow.
+
+\paragraph{Logging and resources.}
+Log GPU and software versions, checkpoint hashes, corpus revisions, adaptation settings, classifier confusion, optimizer retries, batch sizes, peak memory and wall time. Save conditions with their source audio IDs, speaker IDs, corpus, method, seed, augmentation, and severity. Keep examples with failed decodes and mark why the denominator changed. Release only shareable code and de-identified metadata. The verifier threshold and mask definition should be reproducible from documented development-only inputs.
+
+\section{Channel and Statistical Details}
+\label{app:attacks}
+
+\paragraph{Prespecified severities.}
+Evaluate MP3 at 32, 64 and 128\,kbps and Opus at 16, 32 and 64\,kbps using pinned encoders. Use resampling to 8, 12 and 24\,kHz and back with a pinned anti-alias filter. Evaluate duration-preserving shifts of $\pm1,\pm2,\pm3$ semitones. Pair sign and magnitude across watermark methods. Hold out at least one severity per family for secondary generalization and lock that split before fitting. Voice conversion uses a fixed model and several consented target voices stratified by pitch range. There are no public-platform queries or third-party target identities in the evaluation.
+
+\paragraph{Validity checks.}
+For all edited clips, report attack-only and attacked-mark CER with the same transcript. For the primary content-qualified adaptive comparison, require no more than a five-percentage-point increase in per-clip CER over its clean mark and a PESQ score of at least 3.0 where defined. Prespecify these as study thresholds, assess sensitivity at stricter and looser values, and report all clips alongside the filtered set. Also report relative exclusion by condition. A transform that changes the underlying intended transcript is counted in unconditional BA and TPR, while matched post-attack TER is only interpretable on aligned, content-retaining pairs. Include both pooled sign results and sign-specific diagnostics.
+
+\paragraph{Uncertainty implementation.}
+For each primary contrast form one difference per speaker after averaging that speaker across the matched seeds and items. Use all $2^n$ sign flips when tractable and 10{,}000 seeded Monte Carlo flips with an add-one correction otherwise. Exchangeability is assumed under the paired null. Report sparse or unmatched clusters descriptively. Draw speaker bootstrap replicates with replacement inside language and corpus. For listening, independently resample speakers and listeners and weight each observed rating by the product of its draws. Report paired endpoint intervals, empirical calibration and test negative counts, and all coverage percentages. Use Wilson intervals for descriptive binomial proportions when trials can reasonably be treated as independent \citep{wilson}. Shared-speaker clips use the cluster bootstrap.
+
+\paragraph{Reproducible exports.}
+The result schema carries outcomes for every applicable method, language, seed and transformation. Each table cell is based on the denominator specific to its endpoint. Report source filenames, source seeds and configuration hashes next to the machine-generated values in the build ledger. Export identifiers only when permissions allow. Store consent records outside the results.

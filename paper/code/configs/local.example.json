@@ -1,0 +1,57 @@
+{
+  "ffmpeg": "ffmpeg",
+  "adaptive_pitch": "nucleus_stress",
+  "min_seconds": 4,
+  "tone_confidence": 0,
+  "teachers": {
+    "vi": "checkpoints/vi-teacher.pt",
+    "zh": "checkpoints/zh-teacher.pt"
+  },
+  "scorers": {
+    "vi": "checkpoints/vi-scorer.pt",
+    "zh": "checkpoints/zh-scorer.pt"
+  },
+  "asr": {
+    "vi": "vinai/PhoWhisper-small",
+    "zh": "openai/whisper-small"
+  },
+  "weights": {
+    "f0": 0.3,
+    "tone": 0.3,
+    "band": 0.3,
+    "residual": 0.2
+  },
+  "train_channels": {
+    "identity": [
+      0
+    ],
+    "mp3": [
+      32,
+      64
+    ],
+    "opus": [
+      16,
+      32
+    ],
+    "resampling": [
+      8000,
+      12000
+    ],
+    "pitch": [
+      -2,
+      -1,
+      1,
+      2
+    ],
+    "voice_conversion": [
+      1
+    ]
+  },
+  "watermarks": {
+    "AudioSeal": {},
+    "WavMark": {},
+    "Timbre": {},
+    "SimpleMark": {},
+    "ToneSafe": {}
+  }
+}

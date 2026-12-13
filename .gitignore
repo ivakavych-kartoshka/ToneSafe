@@ -1,0 +1,83 @@
+# ==========================================
+# Secrets, SSH keys, and private credentials
+# ==========================================
+*.pem
+*.key
+*.ppk
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+.env
+.env.*
+*secret*
+credentials.json
+ec2/
+
+# ==========================================
+# Backups, datasets, checkpoints, and logs
+# ==========================================
+ec2_backup/
+**/smoke_run/
+**/runs/
+**/checkpoints/
+**/input/
+**/logs/
+**/scratch/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.wav
+*.mp3
+*.opus
+*.flac
+*.tar.gz
+*.tgz
+*.zip
+
+# ==========================================
+# Local third-party reference materials
+# (Per paper/README.md: do not publish/package)
+# ==========================================
+Reference_Papers/
+paper/reference_figures/
+
+# ==========================================
+# Python & virtual environments
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ==========================================
+# LaTeX build artifacts
+# ==========================================
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+*.nav
+*.snm
+
+# ==========================================
+# OS & IDE junk
+# ==========================================
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.bak
+.vscode/
+.idea/

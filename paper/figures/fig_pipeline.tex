@@ -1,0 +1,23 @@
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[diagram,x={\textwidth/16}]
+\path[use as bounding box] (0,-.91) rectangle (16,2.25);
+\node[honest,text width=2.07cm] (train) at (1.40,.66) {\textbf{1. Fit classifier}\\VIVOS, AISHELL-1};
+\node[honest,text width=2.07cm] (ter) at (4.70,.66) {\textbf{2. Define TER}\\paired syllables};
+\node[card,text width=2.07cm] (baseline) at (8.00,.66) {\textbf{3. Score baselines}\\shared clean clips};
+\node[safe,text width=2.07cm] (loss) at (11.30,.66) {\textbf{4. Retrain embedder}\\three tone losses};
+\node[safe,text width=2.07cm] (augment) at (14.60,.66) {\textbf{5. Train for edits}\\augmented detection};
+\draw[flow] (train.east) -- (ter.west) node[midway,above,lane label] {labels};
+\draw[flow] (ter.east) -- (baseline.west) node[midway,above,lane label] {score};
+\draw[flow] (baseline.east) -- (loss.west) node[midway,above,lane label] {control};
+\draw[protected] (loss.east) -- (augment.west) node[midway,above,lane label] {marks};
+\begin{scope}[on background layer]
+\node[boundary,fit=(train)(ter)(baseline)(loss)(augment),inner xsep=3pt,inner ysep=6pt] (trusted) {};
+\end{scope}
+\node[anchor=west,text=ToneSlate] at (.13,2.04) {Trusted local training and evaluation};
+\node[text=ToneSlate] at (8,-.74) {Solid arrows show the study sequence. The dashed enclosure marks controlled data and model access.};
+\end{tikzpicture}
+\caption{\textbf{The measurement is fixed before ToneSafe training.}
+A human subset validates the tone estimator in step 1. Step 4 keeps clean alignment and protects the marked signal, and step 5 exposes the detector to the specified channels.}
+\label{fig:pipeline}
+\end{figure*}

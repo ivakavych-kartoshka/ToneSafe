@@ -1,0 +1,11 @@
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Speech watermarking.}
+Waveform embedders differ in what they expose to the detector. AudioSeal provides temporal localization \citep{audioseal}, WavMark transmits messages in short windows \citep{wavmark}, and Timbre uses frequency-domain structure aimed at survival under voice cloning \citep{timbre}. SimpleMark explores bounded spectral embedding with frozen detector representations \citep{simplemark}. A distinct generation-time approach, Redwing, fits embedding and detection functions in a basis derived from codec substitutions \citep{redwing}. We use Redwing to motivate the lexical question and restrict the paired experiment to post-hoc embedders that accept an identical waveform.
+
+\paragraph{Attack and quality protocols.}
+AudioMarkBench and RAW-Bench study robustness across transformations and watermark systems \citep{audiomarkbench,rawbench}. Learned cross-attention readouts offer another architecture for robust message recovery \citep{xattnmark}. Earlier subjective watermark work includes Mandarin listeners and considers differences in quality ratings across language groups \citep{subjective}. Our listening design adds a separate heard-tone outcome and pairs every marked clip with the same clean source. Conventional quality and intelligibility metrics remain in the report for comparison.
+
+\paragraph{Evaluating lexical tone.}
+Prior tone recognition work reports errors against reference categories \citep{liToneCTC,liAuto}. Studies of self-supervised speech models probe Mandarin and Vietnamese representations for lexical tone \citep{tonessl,tonecl}. \citet{toneperspective} measure tone recognition changes under pitch flattening, and ViTone uses tone-controlled Vietnamese stimuli and a calibrated tone metric to diagnose TTS faithfulness \citep{vitone}. The paired estimator here asks whether an intervention changed the tone of an aligned syllable. It can flag a change even when the original differs from a text label, so we report signed reference errors alongside it.

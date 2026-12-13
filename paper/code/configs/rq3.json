@@ -1,0 +1,78 @@
+{
+  "corpora": [
+    "VIVOS",
+    "AISHELL-1"
+  ],
+  "methods": [
+    "AudioSeal",
+    "WavMark",
+    "Timbre",
+    "SimpleMark",
+    "ToneSafe"
+  ],
+  "variants": [
+    "full"
+  ],
+  "channels": {
+    "identity": [
+      0
+    ],
+    "mp3": [
+      32,
+      64,
+      128
+    ],
+    "opus": [
+      16,
+      32,
+      64
+    ],
+    "resampling": [
+      8000,
+      12000,
+      24000
+    ],
+    "pitch": [
+      -3,
+      -2,
+      -1,
+      1,
+      2,
+      3
+    ],
+    "voice_conversion": [
+      1,
+      2,
+      3
+    ],
+    "adaptive_global": [
+      -3,
+      -2,
+      -1,
+      1,
+      2,
+      3
+    ],
+    "adaptive_target": [
+      -3,
+      -2,
+      -1,
+      1,
+      2,
+      3
+    ],
+    "adaptive_control": [
+      -3,
+      -2,
+      -1,
+      1,
+      2,
+      3
+    ]
+  },
+  "seeds": [
+    17,
+    31,
+    47
+  ]
+}

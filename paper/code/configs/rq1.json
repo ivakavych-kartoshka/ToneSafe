@@ -1,0 +1,29 @@
+{
+  "corpora": [
+    "VIVOS",
+    "AISHELL-1",
+    "VietMed",
+    "ViTTS"
+  ],
+  "methods": [
+    "No-op",
+    "AudioSeal",
+    "WavMark",
+    "Timbre",
+    "SimpleMark",
+    "ToneSafe"
+  ],
+  "variants": [
+    "full"
+  ],
+  "channels": {
+    "identity": [
+      0
+    ]
+  },
+  "seeds": [
+    17,
+    31,
+    47
+  ]
+}

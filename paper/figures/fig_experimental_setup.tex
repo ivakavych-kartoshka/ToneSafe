@@ -1,0 +1,19 @@
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[diagram,x={\textwidth/16}]
+\path[use as bounding box] (0,-.62) rectangle (16,2.75);
+\node[honest,text width=2.45cm] (data) at (1.55,1.45) {\textbf{Speech}\\VIVOS, AISHELL-1\\VietMed, Vietnamese TTS};
+\node[safe,text width=2.45cm] (models) at (5.62,1.45) {\textbf{Five watermarks}\\four baselines\\and ToneSafe};
+\node[fail,text width=2.45cm] (channels) at (9.68,1.45) {\textbf{Channels}\\identity, standard\\and adaptive};
+\node[card,text width=2.80cm] (results) at (14.16,1.45) {\textbf{Scoring}\\TER, CER, PESQ, STOI\\MOS, BA, TPR, FPR};
+\draw[flow] (data.east) -- (models.west) node[midway,above,lane label] {clean $x$};
+\draw[flow] (models.east) -- (channels.west) node[midway,above,lane label] {marked $y$};
+\draw[adversarial] (channels.east) -- (results.west) node[midway,above,lane label] {$A(y)$};
+\draw[verification] (data.south) -- (1.55,.12) -- (14.16,.12) -- (results.south);
+\node[lane label,anchor=south] at (8,.15) {clean reference};
+\node[text=ToneSlate] at (8,-.41) {Solid data flow \quad $\cdot$ \quad dotted channel \quad $\cdot$ \quad dashed matched reference};
+\end{tikzpicture}
+\caption{\textbf{Each compatible method starts from the same clean speech.}
+Held-out reference audio supports paired metrics. The protocol produces language-wise tables, component ablations and severity plots.}
+\label{fig:setup}
+\end{figure*}

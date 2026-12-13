@@ -1,0 +1,13 @@
+{
+  "observations": 0,
+  "source_file": null,
+  "sha256": null,
+  "complete_panels": {
+    "MainReady": false,
+    "ListenReady": false,
+    "GapReady": false,
+    "AblationReady": false,
+    "AdaptiveReady": false,
+    "RobustnessReady": false
+  }
+}

@@ -1,0 +1,27 @@
+\section{Data and Paired Tone Measurement}
+\label{sec:gap}
+
+\paragraph{Recordings and splits.}
+VIVOS supplies about 15 hours of Vietnamese read speech \citep{vivos,vivosdata}. OpenSLR AISHELL-1 supplies 178 hours of Mandarin read speech from 400 speakers \citep{aishell,aishellrelease}. We keep the official test speakers held out and reserve disjoint speaker groups within each training partition for development and detector calibration. VietMed supplies an out-of-domain Vietnamese medical-speech check \citep{vietmed}. We use the labelled partition only, with the size and provenance of the retained subset recorded after eligibility review. A separately reported generated Vietnamese split uses one registered F5-TTS checkpoint or a VITS checkpoint if the Vietnamese F5-TTS assets are unavailable \citep{f5tts,vits}. Generated clips use licensed voices or consented reference recordings and held-out texts. We retain the same clean waveform across watermark methods within each corpus. Appendix~\ref{app:data} gives release terms and assignment rules.
+
+\paragraph{Aligned syllables and reference labels.}
+We force-align VIVOS and AISHELL-1 to the clean transcripts using a language-specific lexicon and acoustic model \citep{mfa}. Vietnamese labels come from orthographic tones and vowel nuclei. We separate dialectal mergers from rater disagreement and use six labels for varieties where all six distinctions apply \citep{kirby,brunelle}. Mandarin tone labels come from context-resolved pinyin and a prespecified sandhi convention \citep{xu,liToneCTC}. Four full tones define the headline Mandarin analysis. Neutral and unresolved sandhi cases receive separate eligibility flags and coverage counts. We retain the clean boundaries for duration-preserving watermark comparisons and flag any front-end timing change. For voice conversion we require an independent transcript-preservation check and re-alignment before reporting a paired tone score.
+
+\paragraph{Classifier.}
+We train one syllable classifier per language with a shared design. A temporal convolution reads the waveform or log-mel frames with boundaries supplied by the clean aligner. A separate pitch stream may carry $F_0$ and periodicity. Conditioning on phonation cues is important because identical pitch trends can be heard differently in Vietnamese \citep{kirbypercept}. Tune class weighting and confidence calibration on speaker-disjoint development data. A fixed inventory and explicit unknown label prevent relabelling after inspecting watermark outputs. The classifiers and scoring eligibility rules are frozen before comparison. The frozen teacher for training and an independent evaluator use disjoint fitting splits or separately trained checkpoints. This reduces the risk of apparent gains from optimizing the evaluator's idiosyncrasies.
+
+\paragraph{Human validation.}
+Select 500 source syllables, 250 per language, stratified by tone and speaker with a recorded random seed. Annotators supply heard tone labels on clean clips without model predictions. At least two native raters per language label each clip, with a third available for adjudication. For the paired comparison, the same target syllables receive condition-blind labels on randomized clean and marked versions. Clean/marked pairs never appear in the same listening trial. Report coverage and confusion by tone, rater agreement before adjudication, and disagreement between machine and human flips. Keep unreadable and indistinct responses as explicit missing data.
+
+\paragraph{Paired tone error rate.}
+Write $I$ for eligible syllable indices, $C_\ell$ for the frozen evaluator and $x_i,y_i$ for aligned spans. The eligible set is fixed from the clean signal, so suppressing voicing in a marked clip cannot improve the reported denominator. We report
+\begin{equation}
+\TER(x,y) = \frac{\sum_{i\in I}\mathbf{1}
+   [C_\ell(x_i)\ne C_\ell(y_i)]}{|I|}.
+\label{eq:ter}
+\end{equation}
+We score a missing marked prediction as a flip, report its frequency, and show a sensitivity estimate restricted to pairs with two valid predictions. Clean adjudicated and marked adjudicated labels $h_i,h_i'$ replace $C_\ell(x_i),C_\ell(y_i)$ for human TER. Its eligible set uses readable clean labels and the same marked missing rule. If a benchmark contains no eligible span, TER is undefined and coverage is zero. We additionally report the share of originally correct spans that become incorrect, shifts back to the transcript tone, and the signed reference-tone error change. This decomposition distinguishes regression from correction.
+
+\paragraph{RQ1. How much do current watermarks change tone?}
+\textbf{Answer pending matched comparisons on the two held-out corpora.}
+Apply the four fixed baseline embedders to the same bilingual test utterances and include ToneSafe once trained. Score the identity condition first. A no-op waveform round trip measures preprocessing disagreement. The prospective gap-evidence display in Figure~\ref{fig:gap} pairs automatic TER with the adjudicated estimate, with per-tone support and disagreement reported separately. A consistent aggregate quality score alongside human tone flips would support the gap more directly than classifier flips alone.

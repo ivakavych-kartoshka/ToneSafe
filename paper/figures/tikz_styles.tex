@@ -1,0 +1,28 @@
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds,shapes.geometric,shapes.symbols,decorations.pathreplacing,patterns,matrix}
+\definecolor{ToneBlue}{HTML}{28577B}
+\definecolor{ToneBlueFill}{HTML}{EAF2F9}
+\definecolor{ToneRust}{HTML}{9E3829}
+\definecolor{ToneRustFill}{HTML}{FBECE6}
+\definecolor{ToneGreen}{HTML}{24654E}
+\definecolor{ToneGreenFill}{HTML}{E7F3EB}
+\definecolor{ToneSlate}{HTML}{42556A}
+\definecolor{ToneSlateFill}{HTML}{F0F3F6}
+\definecolor{TonePurple}{HTML}{5B457C}
+\tikzset{
+  diagram/.style={font=\footnotesize,x=1cm,y=1cm},
+  card/.style={draw=ToneSlate,fill=ToneSlateFill,rounded corners=2.6pt,line width=.55pt,align=center,inner sep=3pt,minimum height=9mm},
+  honest/.style={card,draw=ToneBlue,fill=ToneBlueFill},
+  safe/.style={card,draw=ToneGreen,fill=ToneGreenFill},
+  fail/.style={card,draw=ToneRust,fill=ToneRustFill},
+  flow/.style={-{Stealth[length=3pt,width=3.5pt]},thick,draw=ToneSlate,shorten >=2pt,shorten <=2pt},
+  verification/.style={flow,dashed,draw=ToneBlue},
+  adversarial/.style={flow,densely dotted,draw=ToneRust},
+  protected/.style={flow,draw=ToneGreen},
+  lane label/.style={fill=white,inner sep=1pt,font=\footnotesize,text=ToneSlate},
+  boundary/.style={draw=ToneSlate,dashed,rounded corners=3pt,inner sep=5pt}
+}
+\pgfplotsset{
+  tone plot/.style={font=\footnotesize,axis line style={ToneSlate},tick style={ToneSlate},grid=major,
+    grid style={ToneSlate!16},label style={font=\footnotesize},tick label style={font=\footnotesize},
+    legend style={draw=none,fill=white,font=\footnotesize},unbounded coords=jump}
+}

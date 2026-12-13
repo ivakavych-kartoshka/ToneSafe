@@ -1,0 +1,19 @@
+\section{Introduction}
+\label{sec:intro}
+
+In Vietnamese, \emph{má} can mean mother and \emph{mà} can mean but. A watermark that bends the rising pitch trajectory toward a falling one could change which word a listener hears while leaving an utterance-level quality score nearly unchanged. Figure~\ref{fig:overview} illustrates this failure mode and the proposed intervention. The example is schematic. A lexical decision can also depend on phonation and context, particularly across Vietnamese varieties \citep{kirby,kirbypercept}. Waveform quality, intelligibility, and lexical preservation therefore call for separate measurements.
+
+\input{figures/fig_overview}
+
+Speech watermarks support source verification for generated audio. Redwing uses the graph spectrum of codec token substitutions to retain a watermark after retokenization \citep{redwing}. SimpleMark uses bounded magnitude scaling and a detector over frozen low-level audio representations \citep{simplemark}. AudioSeal jointly trains a waveform generator and a localization detector \citep{audioseal}. These designs optimize watermark retention or overall signal fidelity. Whether they preserve each syllable's heard tone remains an empirical question.
+
+Tone can distinguish Vietnamese and Mandarin lexical items within a small part of a recording \citep{tonessl,xu}. An utterance-level score averages over intact syllables, and a transcription model can recover an ambiguous one from context. We instead compare the same syllable before and after embedding, validate the automated assessment against native labels, and then measure how reducing the paired changes affects the detector.
+
+The study has three planned contributions.
+\begin{itemize}
+\item A paired tone error rate for watermark-induced changes across \textbf{two languages}, with fixed boundaries and 500 human-labelled syllables for validation.
+\item ToneSafe, an AudioSeal-style waveform embedder with \textbf{three tone-preservation components}: $F_0$ contour consistency, posterior consistency and a voiced-nucleus residual restriction. The protocol isolates each component and tests payload recovery under conventional and adaptive transformations.
+\item A study with \textbf{20 native listeners} that elicits tone labels and quality ratings for each language.
+\end{itemize}
+
+We use the same clean speech for each compatible embedder and evaluate detector calibration on separate speakers. Training covers MP3 and Opus compression, resampling, pitch shift and voice conversion. The adaptive comparison targets the protected pitch band. Sections~\ref{sec:gap}--\ref{sec:analysis} specify the measurement, training protocol, and analysis.

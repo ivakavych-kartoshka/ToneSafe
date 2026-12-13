@@ -1,0 +1,23 @@
+# Reference style report
+
+Sources: supplied #54534, XhaJ9V3HhQ, pp. 1–51, and #59058, BlMyc5iZzn, pp. 1–29. Page numbers refer to the supplied PDFs. The reading guide was read first. Every figure-bearing page was rendered at 110 dpi in reference_figures and reviewed in contact sheets. The main diagrams were also inspected at full-page scale.
+
+## #54534 · Tokens Change, Structure Endures
+
+The title makes a short contrast and follows it with a technical subtitle. The guide estimates 244 abstract words. Its sentence sequence introduces provenance and resynthesis, explains why post-hoc signals fail, gives the token-level alternative, identifies token churn, names Redwing, describes the substitution-graph basis and then the embedding/detection fit, supplies native-codec and transfer numbers, qualifies speech quality and WER, and closes on the design principle. The abstract has no release promise. The introduction foregrounds repeated encode–decode and changing tokens, moves through the mechanism, then summarizes empirical comparisons. Contributions appear in continuous prose.
+
+The main text proceeds through Introduction, Related Work, Methods, Experimental Setup, Results, and Discussion and Limitations. The detector receives audio and re-encodes it. Section 3.1 defines its observations, Section 4 states the transformation and fixed-threshold calibration, and Appendix C.10 considers an informed setting. Results answer detection, transfer and speech-quality questions in named paragraphs. Tables 1–2 group transformation or model columns and use interval-aware bolding. Discussion and Limitations precedes ethics and reproducibility.
+
+Figure 1 (p. 3) is full text width. Panel (a) puts token groups and a waveform in a left-to-right triplet with thin dark arrows and verb labels above the shafts. Orange outlines mark changed tokens. Panel (b) uses four numbered pale blue-gray rounded cards with small dark arrowheads, graph nodes, miniature signals and histograms in blue, orange and teal. The font is smaller than prose. The caption opens with a bold overview cue and identifies schematic elements. Figures 2–12 are plots reviewed on pp. 7, 8, 24, 27, 35–38, 42, 44 and 48. They use stable colors, distinct marks and shared scales.
+
+## #59058 · Simplifying Robust Audio Watermarking
+
+The title is a descriptive phrase. The guide estimates 131 abstract words. The abstract moves from deep-transformation failures to training designs, the simplification question, the framework name, bounded spectral scaling, frozen low-level features and a compact readout, then the reported comparison. It gives no exact performance number or release claim. The introduction progresses from voice cloning to an example with two linear modules, then asks what complexity buys. Contributions appear in prose.
+
+The paper progresses through Introduction, Related Work, Method, Experiments and Conclusion. Section 3.1 establishes source, embedder, detector and transformation channel. Sections 4.2–4.4 answer comparisons, ablations and mechanism questions. Table 1 groups robustness and imperceptibility columns with compact values and column-wise emphasis. Limitations appear in Appendix D (p. 29). Ethics and reproducibility precede references.
+
+Figure 1 (p. 4) is a full-width left-to-right pipeline. Lavender and pale blue rounded regions label embedder and detector, with red predictor choices and stacked blue frozen representations. Spectrogram and waveform glyphs retain the same direction as dark arrows with adjacent labels. Solid and dashed borders distinguish alternatives. The caption opens by identifying the framework and module choices. Figure 5 (p. 14) places two labelled embed/detect panels vertically, using left-to-right matrices and pale operation boxes with small rounded corners. Its caption names the minimal pipeline. Figures 6–7 (p. 16) show linear and conformer alternatives as two labelled vertical stacks, then a wide gated-convolution flow with converging lanes. Pale yellow and pink blocks, spectral thumbnails, dark arrows and adjacent tensor names distinguish operators. Captions name the predictors. These diagrams span the single-column text block and use smaller text than prose. The other figures on pp. 7, 9 and 18–23 use plots and aligned spectral images.
+
+## ToneSafe implementation
+
+Use shortened arrows, muted fills, compact captions and matched acoustic views. Blue identifies reference audio, rust with a dotted line marks failure or attack, green with a solid line marks the defense, and slate denotes shared infrastructure. Rounded cards and distinct marks carry the same information in grayscale. Findings await measurements.

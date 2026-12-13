@@ -1,0 +1,67 @@
+\section{ToneSafe}
+\label{sec:method}
+
+ToneSafe uses an AudioSeal-style additive generator $G_\theta$ and joint detector $D_\phi$ \citep{audioseal}. Both operate at 16\,kHz, with a 16-bit target message for the matched-rate configuration and presence supervision on clean and marked clips. A differentiable pitch readout and a frozen tone classifier supervise the clean-to-marked path. Figure~\ref{fig:pipeline} summarizes the five study steps.
+
+\paragraph{Pitch consistency.}
+Let $V$ contain the 10\,ms frame centers in reliably voiced clean nuclei. Use a frozen torchcrepe network \citep{crepe,torchcrepe} and obtain a differentiable soft pitch readout from the bins around each detached clean peak. If bin $k$ is at $c_k$ cents, define $p_t(z)$ as the weighted mean of $c_k$ using normalized pitch activations for $z$ in this fixed local neighborhood. We exclude neither a shifted output nor a low-confidence output from the clean mask. The F0 contour penalty is
+\begin{equation}
+ L_{F0}=\frac{1}{|V|}\sum_{t\in V}|p_t(y)-p_t(x)|.
+\label{eq:f0}
+\end{equation}
+For empty $V$ the loss is zero and the minibatch coverage is logged. Use peak-based decoding and voicing checks for reporting, alongside octave-error and voicing-loss rates. The local soft readout alone can understate an octave jump. Its agreement with unconstrained tracks is a development check.
+
+\paragraph{Tone consistency.}
+Let $q_i(z)$ be the frozen teacher posterior on an aligned syllable and $I_{\rm tr}$ the training indices eligible under the clean-side policy. With clean posteriors detached,
+\begin{equation}
+ L_{\rm tone}=\frac{1}{|I_{\rm tr}|}\!
+ \sum_{i\in I_{\rm tr}}\KL(q_i(x)\,\|\,q_i(y)).
+\label{eq:tone}
+\end{equation}
+When no span is eligible this component is zero. The optimization follows the input acoustics in connected speech, where a transcript-derived citation tone can disagree with the observed realization. Teacher probabilities are clamped and renormalized with an implementation epsilon for numerical stability. Gradients pass through the marked branch into the generator only.
+
+\paragraph{Voiced-nucleus restriction.}
+Set $r=G_\theta(x,b)$ and $R=\operatorname{STFT}(y-x)$ after any clipping stage. Construct $M_{tk}$ using the clean peak $\hat f_t$ and a band centered on it. The mask is one inside $\vert f_k-\hat f_t\vert\leq\max(25\,\mathrm{Hz},0.10\hat f_t)$ for $t\in V$, with a cosine taper over the next 25\,Hz. It vanishes outside voiced nuclei. Use a 1024-point Hann STFT with a 160-sample hop. The penalty
+\begin{equation}
+ L_{\rm band}=\frac{\sum_{t,k}M_{tk}|R_{tk}|^2}
+ {\epsilon+\sum_{t,k}M_{tk}|\operatorname{STFT}(x)_{tk}|^2}
+\label{eq:band}
+\end{equation}
+reduces residual energy relative to host energy in protected bins. The design acts as a soft restriction. Report the realized band ratio and the residual spectrum outside the band. A small residual ratio cannot guarantee unchanged phonation or tone.
+
+\paragraph{Augmented detection.}
+During retraining, draw one channel per item from the identity and threat families in Section~\ref{sec:threat}. Train detector presence with binary cross-entropy on both $A(x)$ and $A(y)$ and decode $b$ from $A(y)$ with a bitwise cross-entropy. Where transformation timing is trustworthy, retain framewise localization supervision for marked spans. Use only clipwise objectives for time-distorting voice conversion. Native codecs and a fixed voice-conversion checkpoint generate actual transformed audio for detector updates. For generator updates through an aligned nondifferentiable channel, a straight-through approximation copies the input gradient. If timing cannot be matched, use a clean generator update and a detached transformed detector update. The pitch and tone losses always compare $x$ and $y$ before attack. Otherwise, the embedder would be asked to undo pitch changes applied downstream.
+
+\paragraph{Objective and ablations.}
+Average these losses at the batch level. With clean residual penalty $L_{\rm res}=\|y-x\|_1/T$ on $T$ samples and augmented bit, presence and localization loss $L_{\rm wm}$, optimize
+\begin{equation}
+\begin{split}
+ L={}&L_{\rm wm}+\lambda_r L_{\rm res}
+ +\lambda_f L_{F0}\\
+ &+\lambda_t L_{\rm tone}+\lambda_b L_{\rm band}.
+\end{split}
+\label{eq:obj}
+\end{equation}
+Use $L_{F0}/100$ for weighting in code and report cents for interpretation. Train matched zero-weight controls with identical initializations, sample order, optimizer budget, and augmentation draws. The full run, three individual tone-component removals, all tone components removed, residual penalty removed, and augmentation removed identify separate contributions. Presence and payload supervision are essential to the comparison. Use single-head removals with corresponding outputs marked unavailable if training diagnostics are requested.
+
+\paragraph{Compute.}
+With $F$ analysis frames and a fixed FFT length $N$, the band loss adds $O(FN\log N)$ analysis time. Pitch and classifier passes add their forward cost, plus marked-side backpropagation through activations. Cache clean-side targets and reuse the STFT of $x$. Use short crops, mixed precision for the embedder and detector, and float32 cents and spectral reductions. Monitor memory while training. Only the waveform embedder is required to mark a new clip in the soft-penalty configuration. Its inference cost and the detector cost are measured separately from training.
+
+\begin{algorithm}[t]
+\caption{ToneSafe training and evaluation}
+\label{alg:tonesafe}
+\footnotesize
+\begin{algorithmic}[1]
+\Require Speaker-disjoint corpora, aligned syllables, bits
+\State Fit tone models and validate on 500 human labels
+\State Freeze evaluator and define paired TER (Eq.~\ref{eq:ter})
+\State Score released watermark baselines on held-out clips
+\For{each minibatch of clean crops and messages}
+  \State Embed bits and compute the three tone losses
+  \State Sample channel, score clean and marked audio
+  \State Update generator and detector using Eq.~\ref{eq:obj}
+\EndFor
+\State Calibrate presence on held-out unmarked audio
+\State Evaluate all conditions with fixed operating points
+\end{algorithmic}
+\end{algorithm}

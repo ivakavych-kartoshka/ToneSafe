@@ -1,0 +1,26 @@
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[tone plot,width=.47\textwidth,height=4.5cm,name=gapvi,
+ title={Vietnamese},ylabel={Paired TER (\%)},ymin=0, ymax=\GapYMax,
+ xmin=-.50,xmax=4.50,xtick={0,1,2,3,4},
+ xticklabels={AudioSeal,WavMark,Timbre,SimpleMark,ToneSafe},
+ x tick label style={rotate=28,anchor=east},legend pos=north west]
+\ifGapAutoViData\addplot+[ToneBlue,only marks,mark=square*] table[x=method,y=auto_vi,col sep=comma] {results/gap.csv};\else\addlegendimage{ToneBlue,only marks,mark=square*}\fi
+\addlegendentry{Classifier}
+\ifGapHumanViData\addplot+[ToneGreen,only marks,mark=*,mark options={solid}] table[x=method,y=human_vi,col sep=comma] {results/gap.csv};\else\addlegendimage{ToneGreen,only marks,mark=*,mark options={solid}}\fi
+\addlegendentry{Human subset}
+\end{axis}
+\begin{axis}[tone plot,at={(gapvi.east)},anchor=west,xshift=.60cm,width=.47\textwidth,height=4.5cm,
+ title={Mandarin},yticklabels={},ymin=0,ymax=\GapYMax,xmin=-.50,xmax=4.50,xtick={0,1,2,3,4},
+ xticklabels={AudioSeal,WavMark,Timbre,SimpleMark,ToneSafe},
+ x tick label style={rotate=28,anchor=east}]
+\ifGapAutoZhData\addplot+[ToneBlue,only marks,mark=square*] table[x=method,y=auto_zh,col sep=comma] {results/gap.csv};\else\addlegendimage{ToneBlue,only marks,mark=square*}\fi
+\ifGapHumanZhData\addplot+[ToneGreen,only marks,mark=*] table[x=method,y=human_zh,col sep=comma] {results/gap.csv};\else\addlegendimage{ToneGreen,only marks,mark=*}\fi
+\end{axis}
+\end{tikzpicture}
+\ifGapReady\else\par\smallskip{\footnotesize\placeholder}\fi
+\caption{\textbf{The same clean syllables support estimates before and after marking.}
+Compare the classifier estimate on the full eligible set with the human estimate on the stratified adjudication subset. Axis ranges are presentation settings when results are pending.}
+\label{fig:gap}
+\end{figure*}

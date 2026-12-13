@@ -1,0 +1,21 @@
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[diagram,x={\textwidth/16}]
+\path[use as bounding box] (0,-.55) rectangle (16,3.32);
+\node[honest,text width=2.25cm] (source) at (1.56,2.56) {\textbf{Distributor}\\clean speech, payload};
+\node[safe,text width=2.25cm] (embed) at (5.12,2.56) {\textbf{ToneSafe}\\tone-constrained mark};
+\node[fail,text width=2.30cm] (edit) at (9.03,2.56) {\textbf{Remover}\\observes marked audio};
+\node[honest,text width=2.45cm] (verify) at (14.04,2.56) {\textbf{Verifier}\\presence and payload};
+\node[card,text width=2.65cm] (local) at (5.12,.64) {\textbf{Evaluation team}\\clean audio and labels};
+\node[honest,text width=2.45cm] (listener) at (14.04,.64) {\textbf{Native listener}\\heard tone and quality};
+\draw[flow] (source.east) -- (embed.west) node[midway,above,lane label] {$x,b$};
+\draw[flow] (embed.east) -- (edit.west) node[midway,above,lane label] {$y$};
+\draw[adversarial] (edit.east) -- (verify.west) node[midway,above,lane label] {$A(y)$};
+\draw[adversarial] (edit.south) |- (listener.west) node[pos=.72,above,lane label] {transformed audio};
+\draw[verification] (source.south) |- (local.west) node[pos=.76,above,lane label] {clean audio};
+\node[text=ToneSlate] at (8,-.29) {Solid data flow \quad $\cdot$ \quad dashed clean reference \quad $\cdot$ \quad dotted removal channel};
+\end{tikzpicture}
+\caption{\textbf{Payload recovery and heard tone have separate outputs.}
+The remover acts after embedding. A clean reference remains inside the evaluation and is available only for paired scoring. Identity trials bypass the remover.}
+\label{fig:threat}
+\end{figure*}

@@ -1,0 +1,11 @@
+# Resolve and record exact CUDA-compatible builds before measurement.
+torch
+torchaudio
+soundfile
+numpy
+torchcrepe
+audioseal
+wavmark
+pesq
+pystoi
+transformers

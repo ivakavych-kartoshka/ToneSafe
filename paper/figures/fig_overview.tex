@@ -1,0 +1,42 @@
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[diagram,x={\textwidth/16}]
+\path[use as bounding box] (0,-.37) rectangle (16,3.22);
+\foreach \x/\name/\outline/\paperfill in
+ {0/{(a) Existing waveform watermark}/ToneRust/ToneRustFill,
+ 8.15/{(b) ToneSafe}/ToneGreen/ToneGreenFill}{
+  \begin{scope}[shift={(\x,0)}]
+    \draw[\outline,fill=\paperfill,rounded corners=3pt] (.04,.02) rectangle (7.81,3.19);
+    \node[anchor=west,font=\small\bfseries,text=\outline] at (.30,2.93) {\name};
+    \node[honest,minimum width=1.48cm] (source) at (1.13,2.15) {Clean má};
+    \draw[ToneSlate] (.40,.60)--(.40,1.53) (.40,.60)--(1.86,.60);
+    \draw[ToneBlue,very thick] (.48,.76) .. controls (.90,.81) and (1.29,1.14) .. (1.77,1.43);
+    \draw[ToneSlate] (5.85,.60)--(5.85,1.53) (5.85,.60)--(7.31,.60);
+    \draw[ToneBlue,dashed] (5.93,.76) .. controls (6.35,.81) and (6.74,1.14) .. (7.22,1.43);
+    \node[text=ToneSlate] at (1.13,.35) {Input $F_0$};
+    \node[text=ToneSlate] at (6.58,.35) {Output $F_0$};
+    \ifdim\x pt=0pt
+      \node[fail,text width=2.12cm] (embed) at (3.86,2.15) {Waveform\\embedder};
+      \node[fail,minimum width=1.55cm] (output) at (6.58,2.15) {Heard as mà};
+      \draw[adversarial] (source.east)--(embed.west);
+      \draw[adversarial] (embed.east)--(output.west);
+      \draw[ToneRust,very thick] (5.93,1.38) .. controls (6.35,1.29) and (6.74,.77) .. (7.22,.73);
+      \node[align=center,text=ToneRust] at (3.89,1.02) {PESQ 4.3 before/after\\(illustrative)};
+    \else
+      \node[safe,text width=2.12cm] (embed) at (3.86,2.15) {Embedder with\\pitch loss};
+      \node[safe,minimum width=1.55cm] (output) at (6.58,2.15) {Heard as má};
+      \draw[protected] (source.east)--(embed.west);
+      \draw[protected] (embed.east)--(output.west);
+      \draw[ToneGreen,very thick] (5.93,.78) .. controls (6.35,.86) and (6.74,1.12) .. (7.22,1.47);
+      \node[align=center,text=ToneGreen] at (3.89,1.02) {Tone posterior and\\voiced-band constraint};
+    \fi
+  \end{scope}
+}
+\node[text=ToneSlate] at (8,-.20) {Schematic contours. Dashed blue shows the clean reference.};
+\end{tikzpicture}
+\caption{\textbf{An overall quality score can leave a lexical contrast untested.}
+(a) The schematic illustrates a possible transition from \emph{má} (mother) to \emph{mà} (but).
+4.3 is an illustrative PESQ label, with the same clean utterance as reference in both comparisons.
+(b) ToneSafe is designed to preserve the rising contour while embedding a payload.}
+\label{fig:overview}
+\end{figure*}

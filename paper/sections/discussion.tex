@@ -1,0 +1,11 @@
+\section{Analysis}
+\label{sec:analysis}
+
+\paragraph{Language-specific errors.}
+Report matrices of clean-to-marked predictions for the full eligible set and clean-to-marked human labels for the adjudicated set. Rows are clean categories and columns are marked categories. Include an explicit missing-output column and list the clean-eligible count for each row. Stratify Vietnamese by variety, phonation cues and final consonant class, and Mandarin by canonical tone, sandhi eligibility, neighbor tones and phrase position. Use support thresholds for disaggregated reporting and show withheld sparse cells. Compare $F_0$ contour differences with cases that raters hear as unchanged. This guards against treating acoustic variation as a categorical error.
+
+\paragraph{Scorer failure and measurement floor.}
+Human-validated changes are the fallback if machine TER is dominated by classifier errors. The no-op control shows whether preprocessing alone changes predictions. The signed change against reference tones determines whether observed flips include improvements. Estimate regression and correction rates by dialect and channel. Use blinded listening and independent scoring to characterize classifier failure in both directions, including unchanged predictions for audible changes. Avoid pooling real and synthetic data when consistency and speaking style differ.
+
+\paragraph{Interpretation of the trade-off.}
+Equal BA under attack with lower human TER would support the proposed loss at that operating point. Upper uncertainty bounds matter when assessing a negligible cost. A system that retains the tone only at much weaker embedder strength could lose at the same false-positive rate, so compare matched clean performance. Plot the joint operating region and label conditions that fail intelligibility or quality. A single setting supplies no basis for a general claim across levels, language varieties or channels.
