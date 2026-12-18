@@ -12,18 +12,3 @@ Method & Human TER $\downarrow$ & MOS $\uparrow$ & Human TER $\downarrow$ & MOS 
 \input{results/listening_rows}
 \end{tabular*}
 \end{table*}
-
-\begin{table*}[t]
-\centering\small
-\caption{\textbf{Matched retraining isolates each tone penalty.}
-Report clean TER and severity-macro BA for full ToneSafe and ablations. Human adjudication prioritizes full, drop-pitch and drop-all-tone variants. Input crops and evaluation settings are held fixed. \ifAblationReady\else\placeholdercaption\fi}
-\label{tab:ablation}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
-\toprule
-& \multicolumn{3}{c}{Vietnamese} & \multicolumn{3}{c}{Mandarin}\\
-\cmidrule(lr){2-4}\cmidrule(l){5-7}
-Variant & TER $\downarrow$ & Human TER $\downarrow$ & BA $\uparrow$ & TER $\downarrow$ & Human TER $\downarrow$ & BA $\uparrow$\\
-\midrule
-\input{results/ablation_rows}
-\end{tabular*}
-\end{table*}

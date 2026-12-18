@@ -38,5 +38,5 @@ def transform(wave, sample_rate, name, severity):
     if spectrum.shape != mask.shape:
         raise ValueError("Pitch and STFT frames must use the same time grid.")
     selected = torch.istft(spectrum * mask, n_fft, hop_length=hop, window=window, length=wave.numel())
-    shifted = waveform_pitch_shift(selected, severity)
+    shifted = waveform_pitch_shift(selected.to(crepe_device), severity).cpu()
     return (wave + shifted - selected).clamp(-1, 1).to(original_device)

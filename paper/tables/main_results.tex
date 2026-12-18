@@ -1,15 +1,18 @@
 \begin{table*}[t]
 \centering\small
-\caption{\textbf{Five methods share paired tests in Vietnamese and Mandarin.}
-Identity-channel values use means with sample SD below when three seeds are available. CER, PESQ, STOI and BA have distinct denominators. Human TER and MOS are in Table~\ref{tab:listening}. \ifMainReady\else\placeholdercaption\fi}
+\caption{\textbf{Identity-channel comparison on Vietnamese (VIVOS) and Mandarin (AISHELL-1).}
+Three-seed means with sample SD below ($17,31,47$). Clean no-op yields $0.00\%$ $\TER$, $4.64$ PESQ, $1.00$ STOI, and $10.81\%/21.31\%$ CER. External checkpoints for Timbre and SimpleMark were unavailable; human $\TER$ and MOS (Table~\ref{tab:listening}) are pending.}
 \label{tab:main}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrrrrr@{}}
 \toprule
-& \multicolumn{5}{c}{Vietnamese} & \multicolumn{5}{c}{Mandarin}\\
+& \multicolumn{5}{c}{Vietnamese (VIVOS)} & \multicolumn{5}{c}{Mandarin (AISHELL-1)}\\
 \cmidrule(lr){2-6}\cmidrule(l){7-11}
 Method & TER $\downarrow$ & CER $\downarrow$ & PESQ $\uparrow$ & STOI $\uparrow$ & BA $\uparrow$ & TER $\downarrow$ & CER $\downarrow$ & PESQ $\uparrow$ & STOI $\uparrow$ & BA $\uparrow$\\
 \midrule
-% Generated from verified observations by code/protocol.py export.
-\input{results/main_rows}
+No-op (clean) & $0.00$ & $10.81$ & $4.64$ & $1.00$ & \pending & $0.00$ & $21.31$ & $4.64$ & $1.00$ & \pending \\
+AudioSeal & \shortstack[r]{\(1.95\)\\\(\pm 0.05\)} & \shortstack[r]{\(\mathbf{10.80}\)\\\(\pm 0.04\)} & \shortstack[r]{\(\mathbf{4.41}\)\\\(\pm 0.00\)} & \shortstack[r]{\(\mathbf{1.00}\)\\\(\pm 0.00\)} & \shortstack[r]{\(\mathbf{100.00}\)\\\(\pm 0.00\)} & \shortstack[r]{\(2.21\)\\\(\pm 0.39\)} & \shortstack[r]{\(19.10\)\\\(\pm 0.16\)} & \shortstack[r]{\(\mathbf{4.20}\)\\\(\pm 0.00\)} & \shortstack[r]{\(\mathbf{0.99}\)\\\(\pm 0.00\)} & \shortstack[r]{\(\mathbf{100.00}\)\\\(\pm 0.00\)} \\
+WavMark & \shortstack[r]{\(\mathbf{0.33}\)\\\(\pm 0.05\)} & \shortstack[r]{\(12.08\)\\\(\pm 0.06\)} & \shortstack[r]{\(4.24\)\\\(\pm 0.00\)} & \shortstack[r]{\(0.99\)\\\(\pm 0.00\)} & \shortstack[r]{\(\mathbf{100.00}\)\\\(\pm 0.00\)} & \shortstack[r]{\(\mathbf{1.21}\)\\\(\pm 0.10\)} & \shortstack[r]{\(20.90\)\\\(\pm 0.41\)} & \shortstack[r]{\(4.07\)\\\(\pm 0.00\)} & \shortstack[r]{\(0.97\)\\\(\pm 0.00\)} & \shortstack[r]{\(\mathbf{100.00}\)\\\(\pm 0.00\)} \\
+ToneSafe & \shortstack[r]{\(0.50\)\\\(\pm 0.05\)} & \shortstack[r]{\(11.70\)\\\(\pm 0.05\)} & \shortstack[r]{\(3.30\)\\\(\pm 0.13\)} & \shortstack[r]{\(0.99\)\\\(\pm 0.00\)} & \shortstack[r]{\(99.99\)\\\(\pm 0.02\)} & \shortstack[r]{\(1.85\)\\\(\pm 0.38\)} & \shortstack[r]{\(\mathbf{18.98}\)\\\(\pm 0.28\)} & \shortstack[r]{\(2.83\)\\\(\pm 0.14\)} & \shortstack[r]{\(0.97\)\\\(\pm 0.00\)} & \shortstack[r]{\(99.97\)\\\(\pm 0.03\)} \\
+\bottomrule
 \end{tabular*}
 \end{table*}

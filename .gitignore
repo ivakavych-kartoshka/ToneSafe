@@ -13,6 +13,8 @@ id_ed25519*
 *secret*
 credentials.json
 ec2/
+listening_study/private_key.json
+listening_study/responses/
 
 # ==========================================
 # Backups, datasets, checkpoints, and logs

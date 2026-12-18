@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Nghe &amp; Chọn Đáp Án (6 phút)</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #162235;
+      --muted: #5d6c82;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --teal: #0f766e;
+      --teal-soft: #f0fdfa;
+      --ok: #16a34a;
+      --ok-hover: #15803d;
+      --ok-soft: #f0fdf4;
+      --ok-border: #bbf7d0;
+      --amber-bg: #fffbeb;
+      --amber-border: #fcd34d;
+      --amber-text: #92400e;
+      --err-bg: #fef2f2;
+      --err-border: #fecaca;
+      --err-text: #991b1b;
+      --border: #dfe7f2;
+      --radius: 20px;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: linear-gradient(180deg, #eaf2ff 0%, var(--bg) 230px);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 16px 14px 90px;
+      min-height: 100vh;
+    }
+
+    .wrap { max-width: 620px; margin: 0 auto; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+      animation: fadeUp 0.2s ease-out;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 { font-size: 1.46rem; line-height: 1.32; margin: 0 0 8px; letter-spacing: -0.01em; }
+    h2 { font-size: 1.22rem; line-height: 1.38; margin: 0 0 6px; }
+    p { margin: 0 0 12px; color: var(--muted); font-size: 0.96rem; }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+    .badge-ok { background: var(--ok-soft); color: var(--ok); }
+    .badge-teal { background: var(--teal-soft); color: var(--teal); }
+
+    /* Quick 3-chip summary on welcome */
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0 16px;
+    }
+    .chip {
+      background: #f4f7fc;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+    }
+
+    /* Simple 2-part preview */
+    .part-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 14px 0 18px;
+    }
+    .part-card {
+      background: #f8fafd;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 13px;
+    }
+    .part-card .p-tag { font-size: 0.76rem; font-weight: 800; color: var(--primary); text-transform: uppercase; }
+    .part-card .p-title { font-size: 0.96rem; font-weight: 800; color: var(--text); margin-top: 2px; }
+    .part-card .p-desc { font-size: 0.82rem; color: var(--muted); margin-top: 3px; }
+
+    .q-label {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text);
+      margin: 16px 0 8px;
+      display: block;
+    }
+
+    /* Language banner when pre-selected via URL */
+    .lang-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #f8fafd;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 14px;
+      margin-bottom: 14px;
+      font-size: 0.92rem;
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      padding: 4px 6px;
+      text-decoration: underline;
+    }
+
+    /* Selection pills */
+    .lang-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 6px; }
+    .lang-btn {
+      padding: 13px 12px;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      background: #fff;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.14s ease;
+    }
+    .lang-btn strong { display: block; font-size: 1rem; color: var(--text); }
+    .lang-btn span { display: block; font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    .lang-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .pill-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .pill-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .pill-opt {
+      padding: 11px 10px;
+      border: 2px solid var(--border);
+      border-radius: 13px;
+      background: #fff;
+      cursor: pointer;
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+      transition: all 0.14s ease;
+    }
+    .pill-opt:hover { border-color: #93b4f8; background: #fafcff; }
+    .pill-opt.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .pill-opt .opt-icon { display: block; font-size: 1.25rem; margin-bottom: 3px; }
+
+    /* Step instruction banner inside each trial */
+    .step-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      transition: all 0.2s ease;
+    }
+    .step-banner.s1 { background: #eff6ff; color: #1d4ed8; border: 1.5px solid #bfdbfe; }
+    .step-banner.s2 { background: #fffbeb; color: #92400e; border: 1.5px solid #fcd34d; }
+    .step-banner.s3 { background: #f0fdf4; color: #15803d; border: 1.5px solid #86efac; }
+
+    /* Audio box */
+    .audio-box {
+      background: linear-gradient(135deg, #eef5ff 0%, #f7faff 100%);
+      border: 1.5px solid #cfe0fb;
+      border-radius: 16px;
+      padding: 16px 14px;
+      text-align: center;
+      margin: 10px 0 14px;
+      transition: all 0.2s ease;
+    }
+    .audio-box.pulse-hint {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.2);
+    }
+
+    .play-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-width: 230px;
+      min-height: 56px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 14px 28px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.3);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .play-btn:hover:not(:disabled) { background: var(--primary-hover); transform: translateY(-1px); }
+    .play-btn:active:not(:disabled) { transform: scale(0.98); }
+    .play-btn:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
+    .play-btn.playing { background: var(--teal); box-shadow: 0 6px 18px rgba(15, 118, 110, 0.3); }
+
+    .wave { display: inline-flex; align-items: center; gap: 3px; height: 18px; }
+    .wave span {
+      display: block; width: 3.5px; height: 6px; background: #fff; border-radius: 3px;
+      animation: waveBar 0.72s ease-in-out infinite;
+    }
+    .wave span:nth-child(2) { animation-delay: 0.12s; }
+    .wave span:nth-child(3) { animation-delay: 0.24s; }
+    .wave span:nth-child(4) { animation-delay: 0.36s; }
+    @keyframes waveBar { 0%, 100% { height: 5px; } 50% { height: 18px; } }
+
+    .audio-progress {
+      width: 100%; max-width: 340px; height: 6px;
+      background: #dae7fb; border-radius: 999px;
+      margin: 12px auto 6px; overflow: hidden;
+    }
+    .audio-progress-fill { height: 100%; width: 0%; background: var(--primary); transition: width 0.08s linear; }
+    .replay-info { font-size: 0.85rem; color: var(--muted); font-weight: 600; margin-top: 4px; }
+
+    /* Visual 3-beat cue strip for Part 2 */
+    .cue-strip {
+      display: grid;
+      grid-template-columns: 1fr auto 0.72fr auto 1.3fr;
+      align-items: center;
+      gap: 5px;
+      background: #fff;
+      border: 1px solid #d5e3f8;
+      border-radius: 12px;
+      padding: 8px 9px;
+      margin: 0 auto 14px;
+      font-size: 0.79rem;
+    }
+    .cue-step {
+      padding: 6px 5px;
+      border-radius: 8px;
+      background: #f4f7fc;
+      color: var(--muted);
+      text-align: center;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+    .cue-step.target {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1.5px solid #f59e0b;
+      font-weight: 800;
+    }
+    .cue-step.active-phase {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      transform: scale(1.04);
+    }
+    .cue-arrow { color: #94a3b8; font-weight: 800; text-align: center; }
+
+    /* Overall progress */
+    .progress-bar {
+      width: 100%; height: 10px;
+      background: #e4ebf5; border-radius: 999px;
+      overflow: hidden; margin: 6px 0 14px;
+    }
+    .progress-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--primary), #38bdf8);
+      border-radius: 999px; transition: width 0.25s ease;
+    }
+
+    /* Choices */
+    .choices {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 8px 0 16px;
+      transition: opacity 0.2s ease;
+    }
+    .choices.mos-list { grid-template-columns: 1fr; gap: 8px; }
+    .choices.locked { opacity: 0.48; }
+
+    .choice-btn {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-height: 62px;
+      padding: 12px 13px;
+      border: 2px solid var(--border);
+      border-radius: 15px;
+      background: #fff;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.14s ease;
+      position: relative;
+    }
+    .choice-btn:hover { border-color: #93b4f8; background: #f8fbff; }
+    .choice-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+    .choice-btn.selected::after {
+      content: "✓";
+      position: absolute; top: 8px; right: 10px;
+      width: 22px; height: 22px; border-radius: 50%;
+      background: var(--primary); color: #fff;
+      font-size: 0.78rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .choice-btn.indistinct {
+      grid-column: 1 / -1;
+      justify-content: center;
+      text-align: center;
+      border-style: dashed;
+      min-height: 50px;
+      background: #fafbfd;
+    }
+
+    .choice-icon {
+      width: 44px; height: 38px;
+      border-radius: 11px;
+      background: #f1f5fb;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; font-size: 1.35rem;
+    }
+    .choice-btn.selected .choice-icon { background: #dbeafe; }
+
+    .choice-text strong { display: block; font-size: 1.02rem; color: var(--text); padding-right: 22px; }
+    .choice-text span { display: block; font-size: 0.83rem; color: var(--muted); margin-top: 2px; }
+    .choice-text .big-ex {
+      display: inline-block;
+      background: #eef4ff;
+      color: #1d4ed8;
+      font-weight: 800;
+      padding: 0 6px;
+      border-radius: 6px;
+      margin-left: 3px;
+    }
+
+    .mos-stars { color: #f59e0b; font-size: 0.92rem; letter-spacing: 1px; margin-left: auto; padding-right: 24px; white-space: nowrap; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 50px; padding: 12px 22px;
+      border-radius: 14px; border: none;
+      font-size: 1rem; font-weight: 800;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.24); }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-ok { background: var(--ok); color: #fff; box-shadow: 0 5px 14px rgba(22, 163, 74, 0.28); }
+    .btn-ok:hover:not(:disabled) { background: var(--ok-hover); }
+    .btn-secondary { background: #e9eef6; color: var(--text); }
+    .btn-secondary:hover:not(:disabled) { background: #dce5f2; }
+    .btn-full { width: 100%; }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; box-shadow: none; }
+
+    .footer-nav { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; }
+
+    /* Interactive tone guide on Break screen */
+    .tone-guide-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      margin: 12px 0 18px;
+    }
+    .tone-guide-btn {
+      display: flex; align-items: center; gap: 9px;
+      background: #f8fafd; border: 1.5px solid var(--border);
+      border-radius: 13px; padding: 10px 11px;
+      cursor: pointer; text-align: left;
+      transition: all 0.14s ease;
+    }
+    .tone-guide-btn:hover { border-color: var(--primary); background: var(--primary-soft); }
+    .tone-guide-btn strong { display: block; font-size: 0.94rem; color: var(--text); }
+    .tone-guide-btn span { display: block; font-size: 0.79rem; color: var(--muted); }
+
+    /* Consent card */
+    .consent-card {
+      display: flex; align-items: center; gap: 12px;
+      padding: 13px 14px; border: 2px solid var(--border);
+      border-radius: 14px; background: #fafcff;
+      margin: 14px 0 16px; cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .consent-card.checked { border-color: var(--ok); background: var(--ok-soft); }
+    .consent-card input { width: 22px; height: 22px; accent-color: var(--ok); flex-shrink: 0; }
+    .consent-card span { font-size: 0.93rem; color: var(--text); font-weight: 600; }
+
+    /* Notices */
+    .notice {
+      background: var(--amber-bg); border: 1.5px solid var(--amber-border);
+      color: var(--amber-text); padding: 13px 15px; border-radius: 13px;
+      font-size: 0.93rem; margin-bottom: 14px;
+    }
+    .notice-ok { background: var(--ok-soft); border-color: var(--ok-border); color: #166534; }
+    .notice-err { background: var(--err-bg); border-color: var(--err-border); color: var(--err-text); }
+    .notice-info { background: var(--primary-soft); border-color: #bfdbfe; color: #1e40af; }
+
+    /* Simple finish steps */
+    .finish-steps {
+      background: #f8fafd;
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin: 14px 0;
+    }
+    .finish-step-row {
+      display: flex; align-items: flex-start; gap: 10px;
+      margin-bottom: 10px; font-size: 0.94rem; color: var(--text);
+    }
+    .finish-step-row:last-child { margin-bottom: 0; }
+    .step-dot {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: var(--ok); color: #fff;
+      font-size: 0.8rem; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0; margin-top: 1px;
+    }
+
+    details.alt-box { margin-top: 14px; text-align: center; }
+    details.alt-box summary {
+      cursor: pointer; font-size: 0.84rem; color: var(--muted); font-weight: 600;
+    }
+    textarea.result-box {
+      width: 100%; height: 95px; font-family: monospace; font-size: 0.74rem;
+      border: 1px solid var(--border); border-radius: 10px; padding: 9px; margin-top: 10px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 24px; left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: #142033; color: #fff;
+      padding: 12px 20px; border-radius: 999px;
+      font-size: 0.9rem; font-weight: 700;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      opacity: 0; transition: all 0.25s ease;
+      z-index: 999; max-width: 92vw; text-align: center;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 540px) {
+      body { padding: 12px 10px 92px; }
+      .card { padding: 18px 15px; border-radius: 18px; }
+      h1 { font-size: 1.32rem; }
+      .part-cards, .lang-tabs, .pill-grid.cols-3 { grid-template-columns: 1fr; }
+      .choices.mos-list { grid-template-columns: 1fr; }
+      .choices.tone-grid-mobile { grid-template-columns: 1fr 1fr; gap: 8px; }
+      .tone-guide-grid { grid-template-columns: 1fr 1fr; }
+      .choice-btn { padding: 11px 10px; gap: 8px; }
+      .choice-icon { width: 36px; height: 34px; font-size: 1.2rem; }
+      .choice-text strong { font-size: 0.94rem; }
+      .mos-stars { display: none; }
+      .play-btn { width: 100%; min-width: 0; }
+      .cue-strip { font-size: 0.72rem; gap: 3px; padding: 7px 5px; }
+      .sticky-mobile-nav {
+        position: fixed; bottom: 0; left: 0; right: 0;
+        background: rgba(255, 255, 255, 0.97);
+        backdrop-filter: blur(8px);
+        border-top: 1px solid var(--border);
+        padding: 10px 14px; margin: 0; z-index: 50;
+      }
+      .sticky-mobile-nav .btn { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- RESUME BANNER -->
+    <div id="resume-banner" class="card hidden" style="border-color:#93c5fd; background:#eff6ff;">
+      <div style="font-weight:800; color:#1e3a8a; margin-bottom:4px;">👋 Bạn đang làm dở 1 bài trước đó</div>
+      <p id="resume-desc" style="color:#1e40af; margin-bottom:12px; font-size:0.9rem;"></p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-primary" type="button" onclick="resumeSavedStudy()">Làm tiếp ngay →</button>
+        <button class="btn btn-secondary" type="button" onclick="clearSavedStudy()">Làm lại từ đầu</button>
+      </div>
+    </div>
+
+    <!-- SCREEN 1: ULTRA-SIMPLE WELCOME -->
+    <div id="screen-setup" class="card">
+      <h1>Nghe giúp mình vài đoạn âm thanh nhé! 🎧</h1>
+      <p>Chỉ cần bấm nghe rồi chọn theo cảm nhận của bạn — <strong>không có đáp án đúng hay sai</strong>, ai cũng làm được.</p>
+
+      <div class="quick-chips">
+        <span class="chip">⏱ Khoảng 6–7 phút</span>
+        <span class="chip">👆 Chạm chọn rất nhanh</span>
+        <span class="chip">🔒 Hoàn toàn ẩn danh</span>
+      </div>
+
+      <div class="part-cards">
+        <div class="part-card">
+          <div class="p-tag">Phần 1 · 24 câu</div>
+          <div class="p-title">Giọng nghe có rõ không?</div>
+          <div class="p-desc">Nghe 1 câu và chấm 1 đến 5 sao.</div>
+        </div>
+        <div class="part-card">
+          <div class="p-tag">Phần 2 · 24 câu ngắn</div>
+          <div class="p-title" id="preview-p2-title">Chữ cuối có dấu gì?</div>
+          <div class="p-desc" id="preview-p2-desc">Nghe 2 giây rồi chọn dấu bạn nghe thấy.</div>
+        </div>
+      </div>
+
+      <!-- Compact banner if language came from ?lang=vi or ?lang=zh -->
+      <div id="lang-locked-banner" class="lang-banner hidden">
+        <span id="lang-locked-text"></span>
+        <button type="button" class="link-btn" onclick="showLangPicker()">Đổi ngôn ngữ</button>
+      </div>
+
+      <!-- Language picker -->
+      <div id="lang-picker-block">
+        <label class="q-label">Bạn muốn nghe ngôn ngữ nào?</label>
+        <div class="lang-tabs">
+          <button id="tab-vi" class="lang-btn active" type="button" onclick="selectLang('vi')">
+            <strong>🇻🇳 Tiếng Việt</strong>
+            <span>6 dấu (không dấu, huyền, sắc, hỏi, ngã, nặng)</span>
+          </button>
+          <button id="tab-zh" class="lang-btn" type="button" onclick="selectLang('zh')">
+            <strong>🇨🇳 Tiếng Trung (普通话)</strong>
+            <span>4 thanh (mā, má, mǎ, mà)</span>
+          </button>
+        </div>
+      </div>
+
+      <label class="q-label" id="lbl-bg">Bạn nói giọng miền nào?</label>
+      <div id="bg-pills" class="pill-grid"></div>
+
+      <label class="q-label">Bạn đang nghe bằng gì?</label>
+      <div id="device-pills" class="pill-grid cols-3">
+        <button type="button" class="pill-opt selected" data-val="headphones" onclick="selectDevice('headphones')">
+          <span class="opt-icon">🎧</span>Tai nghe chụp tai
+        </button>
+        <button type="button" class="pill-opt" data-val="earphones" onclick="selectDevice('earphones')">
+          <span class="opt-icon">🎵</span>Tai nghe nhét tai
+        </button>
+        <button type="button" class="pill-opt" data-val="speakers" onclick="selectDevice('speakers')">
+          <span class="opt-icon">🔊</span>Loa ngoài
+        </button>
+      </div>
+
+      <div class="audio-box" style="margin-top:16px;">
+        <div style="font-weight:800; font-size:0.95rem; margin-bottom:10px;">Thử loa trước khi làm (cho vừa tai)</div>
+        <button id="btn-vol-check" type="button" class="play-btn" onclick="playVolumeCheck()">
+          ▶ Bấm nghe thử
+        </button>
+        <div class="replay-info" id="vol-check-status">Nên dùng tai nghe ở chỗ yên tĩnh để nghe rõ nhất.</div>
+      </div>
+
+      <label id="consent-card" class="consent-card" for="chk-consent">
+        <input type="checkbox" id="chk-consent" onchange="toggleConsentUI()" />
+        <span>Tôi đồng ý cho dùng câu trả lời ẩn danh này cho bài nghiên cứu.</span>
+      </label>
+
+      <div id="setup-err" class="notice notice-err hidden"></div>
+
+      <button id="btn-start" class="btn btn-primary btn-full" type="button" onclick="startStudy()">
+        Bắt đầu Phần 1 ngay →
+      </button>
+    </div>
+
+    <!-- SCREEN 2: ACTIVE TRIAL -->
+    <div id="screen-trial" class="card hidden">
+      <div class="top-bar">
+        <span class="badge" id="trial-block-badge">Phần 1 / 2 · Độ rõ giọng nói</span>
+        <span style="font-size:0.9rem; font-weight:800; color:var(--text);" id="trial-counter">Câu 1 / 24</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+
+      <!-- Clear 1-2-3 live guide so users NEVER wonder what to do next -->
+      <div id="step-banner" class="step-banner s1">
+        Bước 1: Bấm nút NGHE màu xanh bên dưới
+      </div>
+
+      <h2 id="trial-question"></h2>
+      <p id="trial-hint" style="margin-bottom:8px; font-size:0.92rem;"></p>
+
+      <div id="audio-box" class="audio-box">
+        <!-- Visual 3-beat strip in Part 2 -->
+        <div id="cue-strip" class="cue-strip hidden">
+          <div class="cue-step" id="cue-1">1. Nghe cả cụm</div>
+          <div class="cue-arrow">➔</div>
+          <div class="cue-step" id="cue-2">2. Nghỉ 1 nhịp</div>
+          <div class="cue-arrow">➔</div>
+          <div class="cue-step target" id="cue-3">⭐ 3. CHỮ CUỐI CÙNG</div>
+        </div>
+
+        <button id="btn-play" class="play-btn" type="button" onclick="playCurrentAudio()">
+          ▶ Bấm để nghe
+        </button>
+
+        <div class="audio-progress"><div class="audio-progress-fill" id="audio-progress-fill"></div></div>
+        <div class="replay-info" id="replay-info">Bạn có thể nghe lại tối đa 3 lần cho mỗi câu.</div>
+      </div>
+
+      <div id="choices-container" class="choices"></div>
+
+      <div class="footer-nav sticky-mobile-nav">
+        <button id="btn-prev" class="btn btn-secondary" type="button" onclick="goPrev()">← Câu trước</button>
+        <button id="btn-next" class="btn btn-primary" type="button" onclick="goNext()" disabled>Câu tiếp theo →</button>
+      </div>
+    </div>
+
+    <!-- SCREEN 3: SUPER CLEAR BREAK & INTERACTIVE TONE GUIDE -->
+    <div id="screen-break" class="card hidden">
+      <div class="top-bar">
+        <span class="badge badge-ok">🎉 Tuyệt vời! Xong Phần 1 rồi</span>
+        <span class="badge badge-teal">Chỉ còn ~2–3 phút nữa</span>
+      </div>
+      <h1 id="break-title">Sang Phần 2: Nghe chữ cuối có dấu gì?</h1>
+      <p>Mỗi câu chỉ dài <strong>2 giây</strong>. Bạn cứ nghe theo đúng 3 nhịp này là cực dễ:</p>
+
+      <div class="cue-strip" style="margin: 12px 0 14px;">
+        <div class="cue-step">1. Nghe cả cụm</div>
+        <div class="cue-arrow">➔</div>
+        <div class="cue-step">2. Nghỉ 1 nhịp</div>
+        <div class="cue-arrow">➔</div>
+        <div class="cue-step target">⭐ 3. CHỌN DẤU CHỮ NÀY</div>
+      </div>
+
+      <div class="notice notice-info" id="break-instruction"></div>
+
+      <div style="font-weight:800; font-size:0.93rem; margin-bottom:4px;" id="guide-heading">
+        Bấm vào từng ô bên dưới để nghe tiếng mô phỏng cao độ (nếu muốn):
+      </div>
+      <div id="tone-guide-grid" class="tone-guide-grid"></div>
+
+      <button class="btn btn-ok btn-full" type="button" onclick="startToneBlock()">
+        Mình hiểu rồi · Vào Phần 2 ngay →
+      </button>
+    </div>
+
+    <!-- SCREEN 4: ZERO-CONFUSION FINISH -->
+    <div id="screen-done" class="card hidden">
+      <div style="text-align:center; padding: 6px 0;">
+        <div style="font-size:3.2rem; line-height:1; margin-bottom:8px;">🎉</div>
+        <span class="badge badge-ok">Hoàn thành 100%</span>
+        <h1 style="margin-top:10px;">Cảm ơn bạn rất nhiều!</h1>
+        <p style="max-width:440px; margin:0 auto 14px;">Bạn vừa giúp tụi mình hoàn thành một phần rất quan trọng của bài nghiên cứu.</p>
+      </div>
+
+      <div id="submit-status" class="notice">⏳ Đang lưu câu trả lời của bạn...</div>
+
+      <!-- Shown cleanly when manual Zalo/Messenger send is needed -->
+      <div id="manual-send-box" class="finish-steps hidden">
+        <div style="font-weight:800; font-size:0.98rem; margin-bottom:10px;">Chỉ còn 2 bước siêu nhanh để gửi bài:</div>
+        <div class="finish-step-row">
+          <span class="step-dot">1</span>
+          <span>Bấm nút xanh <strong>Sao chép kết quả</strong> ngay bên dưới.</span>
+        </div>
+        <div class="finish-step-row">
+          <span class="step-dot">2</span>
+          <span>Mở <strong>Zalo hoặc Messenger</strong>, bấm <strong>Dán (Paste)</strong> rồi gửi cho người đã gửi link này cho bạn là xong!</span>
+        </div>
+      </div>
+
+      <div style="display:grid; gap:10px; margin:14px 0;">
+        <button id="btn-retry-submit" class="btn btn-primary btn-full hidden" type="button" onclick="submitToSheet()">
+          🔄 Thử gửi lại tự động
+        </button>
+        <button id="btn-copy-main" class="btn btn-ok btn-full" type="button" onclick="copyJson()">
+          📋 Sao chép kết quả (để dán gửi Zalo / Messenger)
+        </button>
+      </div>
+
+      <details class="alt-box">
+        <summary>Không sao chép được? Bấm vào đây để lưu file về máy</summary>
+        <div style="margin-top:12px;">
+          <button class="btn btn-secondary btn-full" type="button" onclick="downloadJson()">
+            ⬇ Tải file kết quả về máy
+          </button>
+          <textarea id="result-preview" class="result-box" readonly></textarea>
+        </div>
+      </details>
+
+      <div id="done-pid-box" style="text-align:center; font-size:0.8rem; color:#8896ab; margin-top:14px;"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="config.js"></script>
+  <script>
+    const CFG = window.TONESAFE_CONFIG || { SUBMIT_URL: "", MAX_REPLAYS: 3, STUDY_VERSION: "tonesafe-listening-v1" };
+    const STORAGE_KEY = "tonesafe_in_progress_v3";
+    let MANIFEST = null;
+    let audioEl = new Audio();
+    let volAudioEl = new Audio();
+    let preloadAudio = null;
+    let queryFormOverride = null;
+    let audioCtx = null;
+
+    let state = {
+      lang: "vi",
+      participant_id: "",
+      background: "native_north",
+      device: "headphones",
+      mos_form: 0,
+      tone_form: 0,
+      block: "setup", // setup | mos | break | tone | done
+      idx: 0,
+      started_at: null,
+      finished_at: null,
+      mos_responses: {},   // id -> { rating, plays, rt_ms }
+      tone_responses: {},  // id -> { tone, plays, rt_ms }
+      play_counts: {},     // id -> int
+      trial_shown_at: 0,
+    };
+
+    function toneSvg(pathD, color = "#2563eb") {
+      return `<svg width="34" height="24" viewBox="0 0 36 26" fill="none" aria-hidden="true">
+        <line x1="2" y1="23" x2="34" y2="23" stroke="#cbd5e1" stroke-width="1.2"/>
+        <path d="${pathD}" stroke="${color}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`;
+    }
+
+    // Gentle Web Audio pitch-contour synthesizer for the Break-screen practice guide (zero leakage of real test clips)
+    function playToneDemo(freqs) {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        const dur = 0.42;
+        osc.frequency.setValueAtTime(freqs[0], now);
+        freqs.forEach((f, idx) => {
+          if (idx === 0) return;
+          osc.frequency.linearRampToValueAtTime(f, now + (dur * idx) / (freqs.length - 1));
+        });
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.18, now + 0.04);
+        gain.gain.setValueAtTime(0.18, now + dur - 0.06);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      } catch (_) {}
+    }
+
+    const LANG_META = {
+      vi: {
+        shortName: "🇻🇳 Tiếng Việt (6 dấu)",
+        p2Title: "Chữ cuối có dấu gì?",
+        p2Desc: "Nghe 2 giây rồi chọn dấu bạn nghe thấy.",
+        bgLabel: "Bạn nói giọng miền nào?",
+        bgOptions: [
+          ["native_north", "Miền Bắc"],
+          ["native_central", "Miền Trung"],
+          ["native_south", "Miền Nam"],
+          ["other", "Khác"],
+        ],
+        breakTitle: "Sang Phần 2: Chữ cuối cùng có DẤU gì?",
+        breakNote: "Hãy chọn <strong>đúng dấu mà tai bạn nghe thấy ở chữ cuối cùng</strong> (không dấu, huyền, sắc, hỏi, ngã, nặng). Đừng đoán theo nghĩa câu nhé — nếu chữ bị mờ quá không nghe ra dấu, cứ chọn <em>Không nghe rõ</em>.",
+        toneQuestion: "Chữ đứng CUỐI CÙNG bạn nghe thấy có DẤU gì?",
+        toneHint: "Chỉ cần nghe kỹ chữ tách riêng ở cuối rồi bấm chọn dấu tương ứng.",
+        toneChoices: [
+          { val: 1, title: "Không dấu", ex: "ma", sub: "Giọng ngang đều", svg: toneSvg("M4 12 L32 12", "#2563eb"), demo: [260, 260] },
+          { val: 2, title: "Dấu huyền ( ` )", ex: "mà", sub: "Đi xuống nhẹ", svg: toneSvg("M4 11 Q18 14 32 20", "#0284c7"), demo: [240, 200, 175] },
+          { val: 3, title: "Dấu sắc ( ´ )", ex: "má", sub: "Đi vút lên cao", svg: toneSvg("M4 17 Q18 13 32 4", "#16a34a"), demo: [230, 280, 360] },
+          { val: 4, title: "Dấu hỏi ( ˀ )", ex: "mả", sub: "Hạ thấp rồi hơi lên", svg: toneSvg("M4 13 Q16 23 32 14", "#d97706"), demo: [230, 165, 220] },
+          { val: 5, title: "Dấu ngã ( ~ )", ex: "mã", sub: "Ngắt nhẹ rồi vút lên", svg: toneSvg("M4 14 Q12 18 18 12 Q24 6 32 4", "#9333ea"), demo: [235, 195, 260, 355] },
+          { val: 6, title: "Dấu nặng ( . )", ex: "mạ", sub: "Rơi thấp, ngắn gọn", svg: toneSvg("M4 15 Q14 21 24 22", "#dc2626"), demo: [210, 145] },
+          { val: 0, title: "Không nghe rõ / Bị méo", sub: "Nghe không phân biệt được dấu nào", indistinct: true },
+        ],
+      },
+      zh: {
+        shortName: "🇨🇳 Tiếng Trung / 普通话 (4 thanh)",
+        p2Title: "Chữ cuối đọc thanh mấy?",
+        p2Desc: "Nghe 2 giây rồi chọn thanh 1, 2, 3 hay 4.",
+        bgLabel: "Trình độ tiếng Trung của bạn?",
+        bgOptions: [
+          ["native_zh", "Người bản ngữ"],
+          ["major_hsk56", "HSK 5–6 / SV Ngôn ngữ Trung"],
+          ["major_hsk4", "HSK 4"],
+          ["proficient_other", "Giao tiếp tiếng Trung tốt"],
+        ],
+        breakTitle: "Sang Phần 2: Chữ cuối cùng đọc THANH mấy?",
+        breakNote: "Hãy chọn <strong>đúng thanh điệu (声调) mà tai bạn nghe thấy ở chữ cuối cùng</strong>: Thanh 1 (mā ˉ), Thanh 2 (má ˊ), Thanh 3 (mǎ ˇ), hoặc Thanh 4 (mà ˋ). Nếu nghe không rõ, cứ chọn <em>Không nghe rõ</em>.",
+        toneQuestion: "Chữ đứng CUỐI CÙNG đọc theo THANH mấy?",
+        toneHint: "Chỉ cần nghe kỹ chữ tách riêng ở cuối rồi chọn Thanh 1, 2, 3 hoặc 4.",
+        toneChoices: [
+          { val: 1, title: "Thanh 1 ( ˉ )", ex: "mā 妈", sub: "Cao, ngang đều", svg: toneSvg("M4 6 L32 6", "#2563eb"), demo: [330, 330] },
+          { val: 2, title: "Thanh 2 ( ˊ )", ex: "má 麻", sub: "Đi lên đều", svg: toneSvg("M4 17 L32 5", "#16a34a"), demo: [220, 340] },
+          { val: 3, title: "Thanh 3 ( ˇ )", ex: "mǎ 马", sub: "Xuống thấp rồi lên", svg: toneSvg("M4 13 Q17 24 32 10", "#d97706"), demo: [220, 155, 255] },
+          { val: 4, title: "Thanh 4 ( ˋ )", ex: "mà 骂", sub: "Xuống nhanh, dứt khoát", svg: toneSvg("M4 5 L32 21", "#dc2626"), demo: [355, 170] },
+          { val: 0, title: "Không nghe rõ / 听不清", sub: "Nghe không phân biệt được thanh nào", indistinct: true },
+        ],
+      },
+    };
+
+    const MOS_CHOICES = [
+      { val: 5, emoji: "🤩", stars: "★★★★★", title: "5 — Rất rõ, trong trẻo", sub: "Nghe như người thật nói, cực tự nhiên" },
+      { val: 4, emoji: "🙂", stars: "★★★★☆", title: "4 — Khá rõ, dễ nghe", sub: "Tự nhiên, nghe thoải mái, hầu như không rè" },
+      { val: 3, emoji: "😐", stars: "★★★☆☆", title: "3 — Bình thường", sub: "Nghe hiểu rõ nhưng có chút tiếng ồn nhẹ" },
+      { val: 2, emoji: "😕", stars: "★★☆☆☆", title: "2 — Hơi rè / khó nghe", sub: "Có tiếng rè, ù hoặc giọng hơi bị méo" },
+      { val: 1, emoji: "😣", stars: "★☆☆☆☆", title: "1 — Rất tệ / rè nặng", sub: "Méo tiếng nhiều, rất khó chịu khi nghe" },
+    ];
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
+    function genPid(lang) {
+      return `${lang.toUpperCase()}-${Math.floor(1000 + Math.random() * 9000)}`;
+    }
+
+    function saveProgress() {
+      if (state.block === "setup" || state.block === "done") return;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function clearSavedStudy() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+      document.getElementById("resume-banner").classList.add("hidden");
+    }
+
+    function checkSavedStudy() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (!saved || !saved.block || saved.block === "setup" || saved.block === "done") return;
+        const partLabel = saved.block === "mos"
+          ? `Phần 1 · Câu ${saved.idx + 1}/24`
+          : (saved.block === "break" ? "Chuẩn bị sang Phần 2" : `Phần 2 · Câu ${saved.idx + 1}/24`);
+        const langName = saved.lang === "zh" ? "Tiếng Trung" : "Tiếng Việt";
+        document.getElementById("resume-desc").textContent = `${langName} — Đang dừng ở ${partLabel}. Bạn muốn làm tiếp từ chỗ đó không?`;
+        document.getElementById("resume-banner").classList.remove("hidden");
+      } catch (_) {}
+    }
+
+    function resumeSavedStudy() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        state = JSON.parse(raw);
+        document.getElementById("resume-banner").classList.add("hidden");
+        if (state.block === "break") {
+          renderBreakScreen();
+          showScreen("screen-break");
+        } else {
+          showScreen("screen-trial");
+          renderTrial();
+        }
+      } catch (_) {
+        clearSavedStudy();
+      }
+    }
+
+    function showLangPicker() {
+      document.getElementById("lang-locked-banner").classList.add("hidden");
+      document.getElementById("lang-picker-block").classList.remove("hidden");
+    }
+
+    function selectLang(lang, lockedFromUrl = false) {
+      state.lang = lang;
+      const meta = LANG_META[lang];
+      document.getElementById("tab-vi").classList.toggle("active", lang === "vi");
+      document.getElementById("tab-zh").classList.toggle("active", lang === "zh");
+      document.getElementById("preview-p2-title").textContent = meta.p2Title;
+      document.getElementById("preview-p2-desc").textContent = meta.p2Desc;
+      document.getElementById("lbl-bg").textContent = meta.bgLabel;
+
+      if (lockedFromUrl) {
+        document.getElementById("lang-locked-text").innerHTML = `Bài nghe của bạn: <strong>${meta.shortName}</strong>`;
+        document.getElementById("lang-locked-banner").classList.remove("hidden");
+        document.getElementById("lang-picker-block").classList.add("hidden");
+      }
+
+      const box = document.getElementById("bg-pills");
+      state.background = meta.bgOptions[0][0];
+      box.innerHTML = meta.bgOptions.map(([val, label], i) => `
+        <button type="button" class="pill-opt ${i === 0 ? "selected" : ""}" data-val="${val}" onclick="selectBg('${val}')">${label}</button>
+      `).join("");
+
+      if (!state.participant_id || /^(VI|ZH)-\d{4}$/.test(state.participant_id)) {
+        state.participant_id = genPid(lang);
+      }
+    }
+
+    function selectBg(val) {
+      state.background = val;
+      document.querySelectorAll("#bg-pills .pill-opt").forEach(b => {
+        b.classList.toggle("selected", b.dataset.val === val);
+      });
+    }
+
+    function selectDevice(val) {
+      state.device = val;
+      document.querySelectorAll("#device-pills .pill-opt").forEach(b => {
+        b.classList.toggle("selected", b.dataset.val === val);
+      });
+    }
+
+    function toggleConsentUI() {
+      const checked = document.getElementById("chk-consent").checked;
+      document.getElementById("consent-card").classList.toggle("checked", checked);
+      if (checked) document.getElementById("setup-err").classList.add("hidden");
+    }
+
+    async function loadManifest() {
+      const res = await fetch("manifest_public.json?v=" + Date.now());
+      if (!res.ok) throw new Error("Load error");
+      MANIFEST = await res.json();
+    }
+
+    function playVolumeCheck() {
+      if (!MANIFEST) { showToast("Đang tải âm thanh, đợi 1 giây nhé..."); return; }
+      const sample = MANIFEST[state.lang].mos_forms[0][0];
+      const btn = document.getElementById("btn-vol-check");
+      const info = document.getElementById("vol-check-status");
+      volAudioEl.pause();
+      volAudioEl = new Audio(sample.audio);
+      btn.classList.add("playing");
+      btn.innerHTML = `<span class="wave"><span></span><span></span><span></span><span></span></span> Đang phát...`;
+      info.textContent = "Bạn nghe rõ chưa? Chỉnh âm lượng vừa tai nhé!";
+      volAudioEl.onended = () => {
+        btn.classList.remove("playing");
+        btn.textContent = "↻ Nghe thử lại";
+        info.innerHTML = "✅ Nghe tốt rồi! Giờ bạn tích ô bên dưới rồi bấm Bắt đầu nhé.";
+      };
+      volAudioEl.onerror = () => {
+        btn.classList.remove("playing");
+        btn.textContent = "▶ Bấm nghe thử";
+        info.textContent = "Chưa phát được tiếng — bạn kiểm tra lại loa/tai nghe nhé.";
+      };
+      volAudioEl.play();
+    }
+
+    function startStudy() {
+      const errBox = document.getElementById("setup-err");
+      if (!MANIFEST) {
+        errBox.textContent = "Đang tải âm thanh, bạn chờ 2 giây rồi bấm lại nhé.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+      if (!document.getElementById("chk-consent").checked) {
+        errBox.textContent = "👆 Bạn tích vào ô đồng ý ngay phía trên rồi bấm Bắt đầu nhé!";
+        errBox.classList.remove("hidden");
+        document.getElementById("consent-card").scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+      errBox.classList.add("hidden");
+      volAudioEl.pause();
+
+      const toneForm = (queryFormOverride !== null) ? queryFormOverride : Math.floor(Math.random() * 6);
+      const mosForm = toneForm % 2;
+
+      state.participant_id = state.participant_id || genPid(state.lang);
+      state.tone_form = toneForm;
+      state.mos_form = mosForm;
+      state.started_at = new Date().toISOString();
+      state.block = "mos";
+      state.idx = 0;
+      state.mos_responses = {};
+      state.tone_responses = {};
+      state.play_counts = {};
+      saveProgress();
+
+      document.getElementById("resume-banner").classList.add("hidden");
+      showScreen("screen-trial");
+      renderTrial();
+    }
+
+    function showScreen(id) {
+      ["screen-setup", "screen-trial", "screen-break", "screen-done"].forEach(s => {
+        document.getElementById(s).classList.toggle("hidden", s !== id);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function currentList() {
+      return state.block === "mos"
+        ? MANIFEST[state.lang].mos_forms[state.mos_form]
+        : MANIFEST[state.lang].tone_forms[state.tone_form];
+    }
+
+    function currentResponses() {
+      return state.block === "mos" ? state.mos_responses : state.tone_responses;
+    }
+
+    function preloadNextAudio() {
+      const list = currentList();
+      if (state.idx + 1 < list.length) {
+        preloadAudio = new Audio(list[state.idx + 1].audio);
+        preloadAudio.preload = "auto";
+      }
+    }
+
+    function setCuePhase(phase) {
+      ["cue-1", "cue-2", "cue-3"].forEach((id, i) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle("active-phase", phase === i + 1);
+      });
+    }
+
+    function updateStepBanner(plays, hasAnswer) {
+      const banner = document.getElementById("step-banner");
+      const nextBtn = document.getElementById("btn-next");
+      if (plays < 1) {
+        banner.className = "step-banner s1";
+        banner.textContent = "Bước 1: Bấm nút NGHE màu xanh bên dưới";
+        nextBtn.className = "btn btn-primary";
+      } else if (!hasAnswer) {
+        banner.className = "step-banner s2";
+        banner.textContent = "Bước 2: Chọn 1 đáp án bạn nghe thấy bên dưới";
+        nextBtn.className = "btn btn-primary";
+      } else {
+        banner.className = "step-banner s3";
+        banner.textContent = "Bước 3: Xong câu này! Bấm nút xanh để sang câu tiếp";
+        nextBtn.className = "btn btn-ok";
+      }
+    }
+
+    function friendlyCounter(idx, total) {
+      const n = idx + 1;
+      if (n === Math.floor(total / 2)) return `Câu ${n} / ${total} · Nửa đường rồi! 💪`;
+      if (n === total - 3) return `Câu ${n} / ${total} · Sắp xong rồi! 🚀`;
+      if (n === total) return `Câu cuối cùng (${n}/${total})! 🎯`;
+      return `Câu ${n} / ${total}`;
+    }
+
+    function renderTrial() {
+      audioEl.pause();
+      setCuePhase(0);
+      document.getElementById("audio-progress-fill").style.width = "0%";
+
+      const list = currentList();
+      const item = list[state.idx];
+      const resMap = currentResponses();
+      const saved = resMap[item.id];
+      const plays = state.play_counts[item.id] || 0;
+      state.trial_shown_at = Date.now();
+
+      const isMos = state.block === "mos";
+      const meta = LANG_META[state.lang];
+      const badge = document.getElementById("trial-block-badge");
+      badge.textContent = isMos ? "Phần 1 / 2 · Độ rõ giọng nói" : (state.lang === "vi" ? "Phần 2 / 2 · Nghe dấu" : "Phần 2 / 2 · Nghe thanh");
+      badge.className = isMos ? "badge" : "badge badge-teal";
+
+      document.getElementById("trial-counter").textContent = friendlyCounter(state.idx, list.length);
+      document.getElementById("progress-fill").style.width = `${((state.idx + 1) / list.length) * 100}%`;
+      document.getElementById("cue-strip").classList.toggle("hidden", isMos);
+
+      if (isMos) {
+        document.getElementById("trial-question").textContent = "Giọng nói trong đoạn này nghe có RÕ và TỰ NHIÊN không?";
+        document.getElementById("trial-hint").textContent = "Chọn mức điểm đúng nhất với cảm nhận của bạn (từ 1 đến 5 sao).";
+      } else {
+        document.getElementById("trial-question").textContent = meta.toneQuestion;
+        document.getElementById("trial-hint").textContent = meta.toneHint;
+      }
+
+      updatePlayUI(item.id, false);
+      updateStepBanner(plays, Boolean(saved));
+
+      const choices = isMos ? MOS_CHOICES : meta.toneChoices;
+      const box = document.getElementById("choices-container");
+      box.className = "choices" + (isMos ? " mos-list" : " tone-grid-mobile") + (plays < 1 ? " locked" : "");
+      box.innerHTML = "";
+
+      choices.forEach(c => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice-btn" + (c.indistinct ? " indistinct" : "");
+        const selectedVal = saved ? (isMos ? saved.rating : saved.tone) : null;
+        if (selectedVal === c.val) btn.classList.add("selected");
+
+        if (isMos) {
+          btn.innerHTML = `
+            <div class="choice-icon">${c.emoji}</div>
+            <div class="choice-text"><strong>${c.title}</strong><span>${c.sub}</span></div>
+            <div class="mos-stars">${c.stars}</div>
+          `;
+        } else if (c.indistinct) {
+          btn.innerHTML = `<div class="choice-text" style="text-align:center;"><strong>❓ ${c.title}</strong><span>${c.sub}</span></div>`;
+        } else {
+          btn.innerHTML = `
+            <div class="choice-icon">${c.svg}</div>
+            <div class="choice-text">
+              <strong>${c.title}</strong>
+              <span>VD: <span class="big-ex">${c.ex}</span> · ${c.sub}</span>
+            </div>
+          `;
+        }
+        btn.onclick = () => selectChoice(item.id, c.val);
+        box.appendChild(btn);
+      });
+
+      document.getElementById("btn-prev").disabled = state.idx === 0;
+      const nextBtn = document.getElementById("btn-next");
+      nextBtn.textContent = (state.idx === list.length - 1)
+        ? (isMos ? "Xong Phần 1 →" : "Gửi bài ngay ✓")
+        : "Câu tiếp theo →";
+      nextBtn.disabled = !saved || plays < 1;
+
+      preloadNextAudio();
+    }
+
+    function updatePlayUI(itemId, isPlaying) {
+      const plays = state.play_counts[itemId] || 0;
+      const left = Math.max(0, CFG.MAX_REPLAYS - plays);
+      const btn = document.getElementById("btn-play");
+      btn.disabled = isPlaying || left <= 0;
+      btn.classList.toggle("playing", isPlaying);
+
+      if (isPlaying) {
+        btn.innerHTML = `<span class="wave"><span></span><span></span><span></span><span></span></span> Đang phát...`;
+      } else if (plays === 0) {
+        btn.textContent = "▶ Bấm để nghe";
+      } else if (left > 0) {
+        btn.textContent = `↻ Nghe lại (còn ${left} lần)`;
+      } else {
+        btn.textContent = "✓ Đã nghe đủ 3 lần";
+      }
+
+      document.getElementById("replay-info").textContent = isPlaying
+        ? (state.block === "tone" ? "Lắng nghe chữ tách riêng ở cuối cùng nhé..." : "Đang phát đoạn âm thanh...")
+        : (plays === 0
+            ? `Mỗi câu có thể nghe tối đa ${CFG.MAX_REPLAYS} lần.`
+            : `Đã nghe ${plays}/${CFG.MAX_REPLAYS} lần.`);
+    }
+
+    function playCurrentAudio() {
+      const item = currentList()[state.idx];
+      const plays = state.play_counts[item.id] || 0;
+      if (plays >= CFG.MAX_REPLAYS) return;
+
+      state.play_counts[item.id] = plays + 1;
+      saveProgress();
+
+      audioEl.pause();
+      audioEl = new Audio(item.audio);
+      updatePlayUI(item.id, true);
+      document.getElementById("choices-container").classList.remove("locked");
+      updateStepBanner(state.play_counts[item.id], Boolean(currentResponses()[item.id]));
+
+      const progFill = document.getElementById("audio-progress-fill");
+      progFill.style.width = "0%";
+
+      audioEl.ontimeupdate = () => {
+        if (!audioEl.duration) return;
+        const t = audioEl.currentTime;
+        progFill.style.width = `${Math.min(100, (t / audioEl.duration) * 100)}%`;
+        if (state.block === "tone") {
+          if (t < 1.18) setCuePhase(1);
+          else if (t < 1.52) setCuePhase(2);
+          else setCuePhase(3);
+        }
+      };
+
+      audioEl.onended = () => {
+        progFill.style.width = "100%";
+        setCuePhase(state.block === "tone" ? 3 : 0);
+        updatePlayUI(item.id, false);
+        const saved = currentResponses()[item.id];
+        if (saved) document.getElementById("btn-next").disabled = false;
+      };
+
+      audioEl.onerror = () => {
+        setCuePhase(0);
+        updatePlayUI(item.id, false);
+        showToast("Mạng hơi chậm, bạn bấm nút Nghe lại nhé.");
+      };
+
+      audioEl.play().catch(() => {
+        updatePlayUI(item.id, false);
+        showToast("Hãy bấm lại nút Nghe màu xanh nhé.");
+      });
+    }
+
+    function selectChoice(itemId, val) {
+      const plays = state.play_counts[itemId] || 0;
+      if (plays < 1) {
+        const box = document.getElementById("audio-box");
+        box.classList.add("pulse-hint");
+        setTimeout(() => box.classList.remove("pulse-hint"), 900);
+        showToast("👆 Bấm nút NGHE màu xanh ở trên trước nhé!");
+        document.getElementById("btn-play").focus();
+        return;
+      }
+      const rt = Date.now() - state.trial_shown_at;
+      if (state.block === "mos") {
+        state.mos_responses[itemId] = { rating: val, plays, rt_ms: rt };
+      } else {
+        state.tone_responses[itemId] = { tone: val, plays, rt_ms: rt };
+      }
+      saveProgress();
+
+      const isMos = state.block === "mos";
+      const choices = isMos ? MOS_CHOICES : LANG_META[state.lang].toneChoices;
+      document.querySelectorAll("#choices-container .choice-btn").forEach((b, idx) => {
+        b.classList.toggle("selected", choices[idx].val === val);
+      });
+      document.getElementById("btn-next").disabled = false;
+      updateStepBanner(plays, true);
+    }
+
+    function goPrev() {
+      if (state.idx > 0) {
+        state.idx -= 1;
+        saveProgress();
+        renderTrial();
+      }
+    }
+
+    function renderBreakScreen() {
+      const meta = LANG_META[state.lang];
+      document.getElementById("break-title").textContent = meta.breakTitle;
+      document.getElementById("break-instruction").innerHTML = meta.breakNote;
+      const guide = document.getElementById("tone-guide-grid");
+      guide.innerHTML = "";
+      meta.toneChoices.filter(c => !c.indistinct).forEach(c => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "tone-guide-btn";
+        b.innerHTML = `
+          <div style="flex-shrink:0;">${c.svg}</div>
+          <div>
+            <strong>${c.title}</strong>
+            <span>VD: <b>${c.ex}</b> · 🔊 bấm nghe thử</span>
+          </div>
+        `;
+        b.onclick = () => playToneDemo(c.demo);
+        guide.appendChild(b);
+      });
+    }
+
+    function goNext() {
+      const list = currentList();
+      if (state.idx < list.length - 1) {
+        state.idx += 1;
+        saveProgress();
+        renderTrial();
+      } else if (state.block === "mos") {
+        audioEl.pause();
+        state.block = "break";
+        saveProgress();
+        renderBreakScreen();
+        showScreen("screen-break");
+      } else {
+        audioEl.pause();
+        finishStudy();
+      }
+    }
+
+    function startToneBlock() {
+      state.block = "tone";
+      state.idx = 0;
+      saveProgress();
+      showScreen("screen-trial");
+      renderTrial();
+    }
+
+    function buildPayload() {
+      return {
+        study_version: CFG.STUDY_VERSION,
+        participant_id: state.participant_id,
+        language: state.lang,
+        background: state.background,
+        device: state.device,
+        mos_form: state.mos_form,
+        tone_form: state.tone_form,
+        started_at: state.started_at,
+        finished_at: state.finished_at,
+        mos_responses: state.mos_responses,
+        tone_responses: state.tone_responses,
+      };
+    }
+
+    function finishStudy() {
+      state.block = "done";
+      state.finished_at = new Date().toISOString();
+      try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+      showScreen("screen-done");
+
+      const jsonStr = JSON.stringify(buildPayload(), null, 2);
+      document.getElementById("result-preview").value = jsonStr;
+      document.getElementById("done-pid-box").textContent = `Mã bài ẩn danh: ${state.participant_id}`;
+      try { localStorage.setItem("tonesafe_last_result", jsonStr); } catch (_) {}
+      submitToSheet();
+    }
+
+    async function submitToSheet() {
+      const box = document.getElementById("submit-status");
+      const manualBox = document.getElementById("manual-send-box");
+      const retryBtn = document.getElementById("btn-retry-submit");
+      const copyBtn = document.getElementById("btn-copy-main");
+
+      if (!CFG.SUBMIT_URL) {
+        box.className = "notice notice-ok";
+        box.innerHTML = "✅ <strong>Bài làm của bạn đã sẵn sàng!</strong> Hãy làm theo 2 bước nhỏ bên dưới để gửi kết quả nhé.";
+        manualBox.classList.remove("hidden");
+        copyBtn.classList.remove("hidden");
+        return;
+      }
+
+      box.className = "notice notice-info";
+      box.textContent = "⏳ Đang tự động gửi câu trả lời của bạn...";
+      retryBtn.classList.add("hidden");
+      manualBox.classList.add("hidden");
+      try {
+        await fetch(CFG.SUBMIT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(buildPayload()),
+        });
+        box.className = "notice notice-ok";
+        box.innerHTML = "✅ <strong>Đã gửi bài thành công!</strong> Bạn có thể đóng trang này ngay bây giờ — không cần làm gì thêm nữa.";
+        copyBtn.classList.add("hidden");
+      } catch (err) {
+        box.className = "notice notice-err";
+        box.innerHTML = "⚠ Mạng hơi chập chờn nên chưa tự gửi được. Bạn chỉ cần bấm nút <strong>Sao chép kết quả</strong> bên dưới rồi dán gửi qua Zalo/Messenger nhé!";
+        retryBtn.classList.remove("hidden");
+        manualBox.classList.remove("hidden");
+        copyBtn.classList.remove("hidden");
+      }
+    }
+
+    function downloadJson() {
+      const payload = buildPayload();
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `tonesafe_${payload.language}_${payload.participant_id}.json`;
+      a.click();
+      showToast("⬇ Đã lưu file kết quả về máy!");
+    }
+
+    function copyJson() {
+      const text = document.getElementById("result-preview").value;
+      const btn = document.getElementById("btn-copy-main");
+      const onOk = () => {
+        btn.textContent = "✅ Đã sao chép! Giờ mở Zalo/Messenger bấm Dán gửi nhé";
+        showToast("✅ Đã sao chép xong! Mở Zalo/Messenger bấm Dán (Paste) gửi lại nhé!");
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(onOk, fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    }
+
+    function fallbackCopy() {
+      const details = document.querySelector("details.alt-box");
+      details.open = true;
+      const ta = document.getElementById("result-preview");
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("✅ Đã sao chép! Mở Zalo/Messenger bấm Dán (Paste) gửi lại nhé!");
+      } catch (_) {
+        showToast("Hãy bấm giữ vào ô chữ bên dưới và chọn Sao chép nhé.");
+      }
+    }
+
+    // Optional keyboard shortcuts for desktop users
+    document.addEventListener("keydown", (e) => {
+      if (state.block !== "mos" && state.block !== "tone") return;
+      if (e.code === "Space") {
+        e.preventDefault();
+        playCurrentAudio();
+      } else if (e.key === "Enter") {
+        const nextBtn = document.getElementById("btn-next");
+        if (!nextBtn.disabled) goNext();
+      } else if (/^[1-6]$/.test(e.key)) {
+        const item = currentList()[state.idx];
+        const num = parseInt(e.key, 10);
+        if (state.block === "mos" && num <= 5) selectChoice(item.id, num);
+        else if (state.block === "tone") {
+          const maxTone = state.lang === "vi" ? 6 : 4;
+          if (num <= maxTone) selectChoice(item.id, num);
+        }
+      }
+    });
+
+    // Init from URL query (?lang=vi or ?lang=zh, ?form=0..5)
+    (async function init() {
+      const params = new URLSearchParams(window.location.search);
+      const qLang = params.get("lang");
+      const qForm = params.get("form");
+      if (qLang === "vi" || qLang === "zh") {
+        selectLang(qLang, true);
+      } else {
+        selectLang("vi", false);
+      }
+      if (qForm !== null && ["0","1","2","3","4","5"].includes(qForm)) {
+        queryFormOverride = parseInt(qForm, 10);
+      }
+      checkSavedStudy();
+      try {
+        await loadManifest();
+      } catch (e) {
+        const errBox = document.getElementById("setup-err");
+        errBox.textContent = "Chưa tải được dữ liệu âm thanh. Hãy mở bằng đường link web đã triển khai (hoặc server cục bộ).";
+        errBox.classList.remove("hidden");
+      }
+    })();
+  </script>
+</body>
+</html>

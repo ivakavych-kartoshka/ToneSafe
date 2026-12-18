@@ -12,8 +12,10 @@ import numpy as np
 import soundfile as sf
 import torch
 import torchaudio.functional as AF
+import torchaudio.transforms as AT
 
 RATE = 16000
+_PITCH_SHIFT_CACHE: dict[tuple[float, str, torch.dtype], AT.PitchShift] = {}
 
 
 class Unavailable(RuntimeError):
@@ -57,8 +59,16 @@ def roundtrip(wave, codec, kbps, ffmpeg):
 
 
 def waveform_pitch_shift(wave, steps):
-    return fixed_length(AF.pitch_shift(wave.unsqueeze(0), RATE, steps).squeeze(0),
-                        wave.numel())
+    key = (float(steps), str(wave.device), wave.dtype)
+    ps = _PITCH_SHIFT_CACHE.get(key)
+    if ps is None:
+        with torch.inference_mode(False), torch.no_grad():
+            ps = AT.PitchShift(RATE, float(steps))
+            _ = ps(torch.zeros(1, 1600, dtype=wave.dtype))
+            ps.requires_grad_(False)
+            ps = ps.to(device=wave.device).eval()
+        _PITCH_SHIFT_CACHE[key] = ps
+    return fixed_length(ps(wave.unsqueeze(0)).squeeze(0), wave.numel())
 
 
 def apply_channel(wave, name, severity, settings, *, spans=None):
@@ -105,12 +115,16 @@ class AudioSealAdapter:
     def embed(self, wave, payload):
         x = wave[None, None, :].to(self.device)
         b = torch.tensor(payload, device=self.device).long()[None, :]
-        marked = self.generator(x, sample_rate=RATE, message=b, alpha=self.alpha)
-        return marked[0, 0].clamp(-1, 1).cpu()
+        use_bf16 = str(self.device).startswith("cuda") and torch.cuda.is_available() and torch.cuda.is_bf16_supported()
+        with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
+            marked = self.generator(x, sample_rate=RATE, message=b, alpha=self.alpha)
+        return marked[0, 0].float().clamp(-1, 1).cpu()
 
     def decode(self, wave):
-        probability, bits = self.detector(wave[None, None, :].to(self.device), sample_rate=RATE)
-        return float(probability[:, 1].mean().cpu()), (bits.flatten().cpu() >= .5).int().tolist()
+        use_bf16 = str(self.device).startswith("cuda") and torch.cuda.is_available() and torch.cuda.is_bf16_supported()
+        with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
+            probability, bits = self.detector(wave[None, None, :].to(self.device), sample_rate=RATE)
+        return float(probability[:, 1].float().mean().cpu()), (bits.float().flatten().cpu() >= .5).int().tolist()
 
 
 class WavMarkAdapter:
@@ -118,8 +132,11 @@ class WavMarkAdapter:
 
     def __init__(self, settings, device):
         import wavmark
+        from wavmark.utils import wm_add_util
 
         self.api = wavmark
+        self.device = device
+        self.start_bit = wm_add_util.fix_pattern[0:16]
         self.model = wavmark.load_model().to(device).eval()
 
     def embed(self, wave, payload):
@@ -129,10 +146,26 @@ class WavMarkAdapter:
         return torch.as_tensor(marked, dtype=torch.float32).clamp(-1, 1)
 
     def decode(self, wave):
-        payload, info = self.api.decode_watermark(self.model, wave.numpy(), show_progress=False)
-        # Stock API exposes a pilot-based binary event. A continuous score requires
-        # an adapter exporting a documented prethreshold pilot score.
-        return float(payload is not None), [] if payload is None else np.asarray(payload).astype(int).tolist()
+        arr = wave.numpy()
+        pts = []
+        chunk = 17600
+        max_chunks = min(3, max(1, (len(arr) - 16000) // chunk + 1))
+        for i in range(max_chunks):
+            for off in (0, 800):
+                p = i * chunk + off
+                if p + 16000 <= len(arr):
+                    pts.append(p)
+        if not pts:
+            return 0.0, []
+        batch = np.array([arr[p:p + 16000] for p in pts], dtype=np.float32)
+        with torch.no_grad():
+            sig = torch.from_numpy(batch).to(self.device)
+            decoded = (self.model.decode(sig) >= 0.5).int().detach().cpu().numpy()
+        hits = [b[16:] for b in decoded if np.array_equal(b[:16], self.start_bit)]
+        if not hits:
+            return 0.0, []
+        mean_payload = (np.array(hits).mean(axis=0) >= 0.5).astype(int).tolist()
+        return 1.0, mean_payload
 
 
 class NoOpAdapter:

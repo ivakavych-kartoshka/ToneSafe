@@ -1,13 +1,20 @@
-\begin{table*}[t]
+\begin{table}[t]
 \centering\small
-\caption{\textbf{Payload recovery is reported independently for each channel family.}
-Cells hold BA (\%) averaged equally over the registered severities within a family. Two blocks keep the languages separate. Presence, false alarms, and quality validity are separate exports. \ifRobustnessReady\else\placeholdercaption\fi}
+\caption{\textbf{Payload recovery (BA, \%) across channel families.}
+Equal-weight mean over registered severities (3 seeds). Voice conversion, Timbre, and SimpleMark were unavailable.}
 \label{tab:robustness}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}llrrrr@{}}
 \toprule
-Language & Method & MP3 $\uparrow$ & Opus $\uparrow$ & Resampling $\uparrow$ & Pitch $\uparrow$ & Voice conversion $\uparrow$\\
+Lang & Method & MP3 & Opus & Resamp. & Pitch\\
 \midrule
-% Generated from verified observations by code/protocol.py export.
-\input{results/robustness_rows}
+VI & AudioSeal & $\mathbf{100.00}$ & $99.91$ & $\mathbf{100.00}$ & $49.79$ \\
+ & WavMark & $99.99$ & $99.54$ & $\mathbf{100.00}$ & $0.00$ \\
+ & ToneSafe & $99.99$ & $\mathbf{99.97}$ & $99.99$ & $\mathbf{53.08}$ \\
+\midrule
+ZH & AudioSeal & $\mathbf{100.00}$ & $\mathbf{100.00}$ & $\mathbf{100.00}$ & $49.75$ \\
+ & WavMark & $100.00$ & $98.78$ & $99.99$ & $0.00$ \\
+ & ToneSafe & $99.98$ & $99.98$ & $99.97$ & $\mathbf{52.89}$ \\
+\bottomrule
 \end{tabular*}
-\end{table*}
+\end{table}

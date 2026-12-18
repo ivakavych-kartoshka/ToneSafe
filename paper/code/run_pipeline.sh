@@ -138,7 +138,7 @@ PY
 
 run_eval() {
   ensure_local_config
-  echo "=== [EVAL 1/2] SCORING SUPPORTED RQ1 + RQ2 + RQ3 CELLS (3 WORKERS PARALLEL) ==="
+  echo "=== [EVAL 1/2] SCORING SUPPORTED RQ1 + RQ2 + RQ3 CELLS (5 WORKERS PARALLEL) ==="
   python - << 'PY'
 import csv, pathlib, subprocess
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -156,6 +156,9 @@ for plan_file in ("runs/rq1.csv", "runs/rq2.csv", "runs/rq3.csv"):
         if r["corpus"] not in available_corpora:
             continue
         if r["method"] in {"Timbre", "SimpleMark"} or r["channel"] == "voice_conversion":
+            continue
+        # Adaptive pitch channels are only plotted/tested for ToneSafe full in protocol.py (Figure 4 & Appendix B)
+        if r["channel"].startswith("adaptive_") and r["method"] != "ToneSafe":
             continue
         key = (r["corpus"], r["method"], r["variant"], r["channel"], r["severity"], r["seed"])
         if key in seen:
@@ -180,14 +183,16 @@ for plan_file in ("runs/rq1.csv", "runs/rq2.csv", "runs/rq3.csv"):
             cmd += ["--checkpoint", str(ckpt)]
         jobs.append((key, cmd))
 
-print(f"Queued {len(jobs)} evaluation cells across 3 parallel workers...", flush=True)
+# Score fast methods (No-op, AudioSeal, ToneSafe) before slower WavMark sliding-window cells; identity first to warm caches
+jobs.sort(key=lambda item: (1 if item[0][1] == "WavMark" else 0, 0 if item[0][3] == "identity" else 1, item[0][0], item[0][1], item[0][2]))
+print(f"Queued {len(jobs)} evaluation cells across 5 parallel workers...", flush=True)
 def _run(item):
     key, cmd = item
     res = subprocess.run(cmd)
     return key, res.returncode
 
 done = 0
-with ThreadPoolExecutor(max_workers=3) as ex:
+with ThreadPoolExecutor(max_workers=5) as ex:
     futs = [ex.submit(_run, j) for j in jobs]
     for fut in as_completed(futs):
         key, rc = fut.result()

@@ -1,0 +1,454 @@
+{
+  "by_method": {
+    "vi": {
+      "AudioSeal": {
+        "voiced_frames": 2870,
+        "mae_cents": 0.72,
+        "rmse_cents": 5.25,
+        "voicing_loss_pct": 0.94,
+        "jump100_pct": 0.11
+      },
+      "ToneSafe": {
+        "voiced_frames": 2870,
+        "mae_cents": 1.53,
+        "rmse_cents": 8.86,
+        "voicing_loss_pct": 0.49,
+        "jump100_pct": 0.35
+      },
+      "ToneSafe_drop_all_tone": {
+        "voiced_frames": 2870,
+        "mae_cents": 1.49,
+        "rmse_cents": 8.47,
+        "voicing_loss_pct": 1.01,
+        "jump100_pct": 0.32
+      },
+      "ToneSafe_drop_f0": {
+        "voiced_frames": 2870,
+        "mae_cents": 1.55,
+        "rmse_cents": 9.04,
+        "voicing_loss_pct": 0.59,
+        "jump100_pct": 0.39
+      },
+      "WavMark": {
+        "voiced_frames": 2870,
+        "mae_cents": 0.4,
+        "rmse_cents": 4.74,
+        "voicing_loss_pct": 0.56,
+        "jump100_pct": 0.07
+      }
+    },
+    "zh": {
+      "AudioSeal": {
+        "voiced_frames": 2724,
+        "mae_cents": 1.19,
+        "rmse_cents": 5.31,
+        "voicing_loss_pct": 1.1,
+        "jump100_pct": 0.07
+      },
+      "ToneSafe": {
+        "voiced_frames": 2724,
+        "mae_cents": 23.82,
+        "rmse_cents": 278.37,
+        "voicing_loss_pct": 3.27,
+        "jump100_pct": 0.83
+      },
+      "ToneSafe_drop_all_tone": {
+        "voiced_frames": 2724,
+        "mae_cents": 24.71,
+        "rmse_cents": 280.58,
+        "voicing_loss_pct": 3.19,
+        "jump100_pct": 0.76
+      },
+      "ToneSafe_drop_f0": {
+        "voiced_frames": 2724,
+        "mae_cents": 30.47,
+        "rmse_cents": 312.66,
+        "voicing_loss_pct": 3.82,
+        "jump100_pct": 1.07
+      },
+      "WavMark": {
+        "voiced_frames": 2724,
+        "mae_cents": 0.65,
+        "rmse_cents": 5.35,
+        "voicing_loss_pct": 1.06,
+        "jump100_pct": 0.04
+      }
+    }
+  },
+  "by_tone": {
+    "vi": {
+      "AudioSeal": {
+        "1": {
+          "voiced_frames": 531,
+          "mae_cents": 1.0,
+          "rmse_cents": 9.96,
+          "voicing_loss_pct": 0.38,
+          "jump100_pct": 0.57
+        },
+        "2": {
+          "voiced_frames": 492,
+          "mae_cents": 0.45,
+          "rmse_cents": 3.02,
+          "voicing_loss_pct": 1.63,
+          "jump100_pct": 0.0
+        },
+        "3": {
+          "voiced_frames": 452,
+          "mae_cents": 0.96,
+          "rmse_cents": 4.92,
+          "voicing_loss_pct": 0.44,
+          "jump100_pct": 0.0
+        },
+        "4": {
+          "voiced_frames": 458,
+          "mae_cents": 0.9,
+          "rmse_cents": 3.65,
+          "voicing_loss_pct": 0.0,
+          "jump100_pct": 0.0
+        },
+        "5": {
+          "voiced_frames": 518,
+          "mae_cents": 0.39,
+          "rmse_cents": 1.97,
+          "voicing_loss_pct": 0.77,
+          "jump100_pct": 0.0
+        },
+        "6": {
+          "voiced_frames": 419,
+          "mae_cents": 0.64,
+          "rmse_cents": 2.52,
+          "voicing_loss_pct": 2.63,
+          "jump100_pct": 0.0
+        }
+      },
+      "ToneSafe": {
+        "1": {
+          "voiced_frames": 531,
+          "mae_cents": 2.5,
+          "rmse_cents": 14.9,
+          "voicing_loss_pct": 1.13,
+          "jump100_pct": 1.52
+        },
+        "2": {
+          "voiced_frames": 492,
+          "mae_cents": 0.75,
+          "rmse_cents": 6.65,
+          "voicing_loss_pct": 0.2,
+          "jump100_pct": 0.2
+        },
+        "3": {
+          "voiced_frames": 452,
+          "mae_cents": 1.26,
+          "rmse_cents": 7.03,
+          "voicing_loss_pct": 0.22,
+          "jump100_pct": 0.22
+        },
+        "4": {
+          "voiced_frames": 458,
+          "mae_cents": 2.35,
+          "rmse_cents": 8.55,
+          "voicing_loss_pct": 0.66,
+          "jump100_pct": 0.0
+        },
+        "5": {
+          "voiced_frames": 518,
+          "mae_cents": 0.54,
+          "rmse_cents": 2.57,
+          "voicing_loss_pct": 0.58,
+          "jump100_pct": 0.0
+        },
+        "6": {
+          "voiced_frames": 419,
+          "mae_cents": 1.81,
+          "rmse_cents": 8.0,
+          "voicing_loss_pct": 0.0,
+          "jump100_pct": 0.0
+        }
+      },
+      "ToneSafe_drop_all_tone": {
+        "1": {
+          "voiced_frames": 531,
+          "mae_cents": 2.5,
+          "rmse_cents": 14.55,
+          "voicing_loss_pct": 0.75,
+          "jump100_pct": 1.52
+        },
+        "2": {
+          "voiced_frames": 492,
+          "mae_cents": 0.55,
+          "rmse_cents": 2.44,
+          "voicing_loss_pct": 0.61,
+          "jump100_pct": 0.0
+        },
+        "3": {
+          "voiced_frames": 452,
+          "mae_cents": 1.31,
+          "rmse_cents": 7.87,
+          "voicing_loss_pct": 0.22,
+          "jump100_pct": 0.22
+        },
+        "4": {
+          "voiced_frames": 458,
+          "mae_cents": 2.11,
+          "rmse_cents": 7.85,
+          "voicing_loss_pct": 0.87,
+          "jump100_pct": 0.0
+        },
+        "5": {
+          "voiced_frames": 518,
+          "mae_cents": 0.74,
+          "rmse_cents": 3.41,
+          "voicing_loss_pct": 0.58,
+          "jump100_pct": 0.0
+        },
+        "6": {
+          "voiced_frames": 419,
+          "mae_cents": 1.75,
+          "rmse_cents": 8.24,
+          "voicing_loss_pct": 3.34,
+          "jump100_pct": 0.0
+        }
+      },
+      "ToneSafe_drop_f0": {
+        "1": {
+          "voiced_frames": 531,
+          "mae_cents": 2.72,
+          "rmse_cents": 15.51,
+          "voicing_loss_pct": 1.13,
+          "jump100_pct": 1.71
+        },
+        "2": {
+          "voiced_frames": 492,
+          "mae_cents": 1.04,
+          "rmse_cents": 7.49,
+          "voicing_loss_pct": 0.41,
+          "jump100_pct": 0.41
+        },
+        "3": {
+          "voiced_frames": 452,
+          "mae_cents": 1.11,
+          "rmse_cents": 6.59,
+          "voicing_loss_pct": 0.22,
+          "jump100_pct": 0.0
+        },
+        "4": {
+          "voiced_frames": 458,
+          "mae_cents": 2.59,
+          "rmse_cents": 9.45,
+          "voicing_loss_pct": 0.66,
+          "jump100_pct": 0.0
+        },
+        "5": {
+          "voiced_frames": 518,
+          "mae_cents": 0.5,
+          "rmse_cents": 2.33,
+          "voicing_loss_pct": 0.58,
+          "jump100_pct": 0.0
+        },
+        "6": {
+          "voiced_frames": 419,
+          "mae_cents": 1.32,
+          "rmse_cents": 6.29,
+          "voicing_loss_pct": 0.48,
+          "jump100_pct": 0.0
+        }
+      },
+      "WavMark": {
+        "1": {
+          "voiced_frames": 531,
+          "mae_cents": 0.5,
+          "rmse_cents": 8.08,
+          "voicing_loss_pct": 2.45,
+          "jump100_pct": 0.19
+        },
+        "2": {
+          "voiced_frames": 492,
+          "mae_cents": 0.29,
+          "rmse_cents": 4.6,
+          "voicing_loss_pct": 0.2,
+          "jump100_pct": 0.2
+        },
+        "3": {
+          "voiced_frames": 452,
+          "mae_cents": 0.27,
+          "rmse_cents": 2.11,
+          "voicing_loss_pct": 0.22,
+          "jump100_pct": 0.0
+        },
+        "4": {
+          "voiced_frames": 458,
+          "mae_cents": 0.48,
+          "rmse_cents": 3.56,
+          "voicing_loss_pct": 0.0,
+          "jump100_pct": 0.0
+        },
+        "5": {
+          "voiced_frames": 518,
+          "mae_cents": 0.62,
+          "rmse_cents": 4.69,
+          "voicing_loss_pct": 0.0,
+          "jump100_pct": 0.0
+        },
+        "6": {
+          "voiced_frames": 419,
+          "mae_cents": 0.19,
+          "rmse_cents": 1.38,
+          "voicing_loss_pct": 0.24,
+          "jump100_pct": 0.0
+        }
+      }
+    },
+    "zh": {
+      "AudioSeal": {
+        "1": {
+          "voiced_frames": 745,
+          "mae_cents": 0.99,
+          "rmse_cents": 5.57,
+          "voicing_loss_pct": 1.07,
+          "jump100_pct": 0.14
+        },
+        "2": {
+          "voiced_frames": 592,
+          "mae_cents": 0.86,
+          "rmse_cents": 3.75,
+          "voicing_loss_pct": 0.17,
+          "jump100_pct": 0.0
+        },
+        "3": {
+          "voiced_frames": 705,
+          "mae_cents": 0.64,
+          "rmse_cents": 2.69,
+          "voicing_loss_pct": 0.14,
+          "jump100_pct": 0.0
+        },
+        "4": {
+          "voiced_frames": 682,
+          "mae_cents": 2.28,
+          "rmse_cents": 7.74,
+          "voicing_loss_pct": 2.93,
+          "jump100_pct": 0.15
+        }
+      },
+      "ToneSafe": {
+        "1": {
+          "voiced_frames": 745,
+          "mae_cents": 2.04,
+          "rmse_cents": 12.33,
+          "voicing_loss_pct": 1.48,
+          "jump100_pct": 0.54
+        },
+        "2": {
+          "voiced_frames": 592,
+          "mae_cents": 1.15,
+          "rmse_cents": 6.26,
+          "voicing_loss_pct": 0.0,
+          "jump100_pct": 0.0
+        },
+        "3": {
+          "voiced_frames": 705,
+          "mae_cents": 0.81,
+          "rmse_cents": 3.47,
+          "voicing_loss_pct": 0.14,
+          "jump100_pct": 0.0
+        },
+        "4": {
+          "voiced_frames": 682,
+          "mae_cents": 99.21,
+          "rmse_cents": 580.74,
+          "voicing_loss_pct": 11.29,
+          "jump100_pct": 2.98
+        }
+      },
+      "ToneSafe_drop_all_tone": {
+        "1": {
+          "voiced_frames": 745,
+          "mae_cents": 3.24,
+          "rmse_cents": 11.91,
+          "voicing_loss_pct": 2.55,
+          "jump100_pct": 0.14
+        },
+        "2": {
+          "voiced_frames": 592,
+          "mae_cents": 2.38,
+          "rmse_cents": 12.28,
+          "voicing_loss_pct": 0.0,
+          "jump100_pct": 0.17
+        },
+        "3": {
+          "voiced_frames": 705,
+          "mae_cents": 1.04,
+          "rmse_cents": 4.44,
+          "voicing_loss_pct": 0.14,
+          "jump100_pct": 0.0
+        },
+        "4": {
+          "voiced_frames": 682,
+          "mae_cents": 98.67,
+          "rmse_cents": 580.7,
+          "voicing_loss_pct": 9.82,
+          "jump100_pct": 2.93
+        }
+      },
+      "ToneSafe_drop_f0": {
+        "1": {
+          "voiced_frames": 745,
+          "mae_cents": 3.07,
+          "rmse_cents": 12.15,
+          "voicing_loss_pct": 1.48,
+          "jump100_pct": 0.54
+        },
+        "2": {
+          "voiced_frames": 592,
+          "mae_cents": 2.85,
+          "rmse_cents": 13.02,
+          "voicing_loss_pct": 0.0,
+          "jump100_pct": 0.17
+        },
+        "3": {
+          "voiced_frames": 705,
+          "mae_cents": 1.29,
+          "rmse_cents": 6.18,
+          "voicing_loss_pct": 0.14,
+          "jump100_pct": 0.0
+        },
+        "4": {
+          "voiced_frames": 682,
+          "mae_cents": 127.1,
+          "rmse_cents": 658.57,
+          "voicing_loss_pct": 13.49,
+          "jump100_pct": 3.9
+        }
+      },
+      "WavMark": {
+        "1": {
+          "voiced_frames": 745,
+          "mae_cents": 0.36,
+          "rmse_cents": 3.4,
+          "voicing_loss_pct": 2.28,
+          "jump100_pct": 0.0
+        },
+        "2": {
+          "voiced_frames": 592,
+          "mae_cents": 0.73,
+          "rmse_cents": 5.15,
+          "voicing_loss_pct": 0.0,
+          "jump100_pct": 0.0
+        },
+        "3": {
+          "voiced_frames": 705,
+          "mae_cents": 0.44,
+          "rmse_cents": 6.22,
+          "voicing_loss_pct": 0.0,
+          "jump100_pct": 0.14
+        },
+        "4": {
+          "voiced_frames": 682,
+          "mae_cents": 1.1,
+          "rmse_cents": 6.18,
+          "voicing_loss_pct": 1.76,
+          "jump100_pct": 0.0
+        }
+      }
+    }
+  }
+}

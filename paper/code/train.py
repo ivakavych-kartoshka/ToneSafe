@@ -5,6 +5,7 @@ import argparse
 from collections import OrderedDict, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 import json
+import math
 import os
 import random
 import time
@@ -17,6 +18,7 @@ from torch import nn
 from torch.nn import functional as F
 from torch.utils.data import DataLoader, Dataset
 import torchaudio.functional as AF
+import torchaudio.transforms as AT
 
 from audio import RATE, AudioSealAdapter, Unavailable, apply_channel, fixed_length, load_wave
 from protocol import VARIANTS, read
@@ -24,6 +26,7 @@ from protocol import VARIANTS, read
 CROP = 4 * RATE
 HOP = 160
 TONE_SIZE = {"vi": 6, "zh": 4}
+_TRAIN_PITCH_CACHE: dict[tuple[float, str, torch.dtype], AT.PitchShift] = {}
 
 
 class ToneModel(nn.Module):
@@ -235,8 +238,15 @@ def _apply_pair(clean_t, encoded_t, channel, severity, settings):
             return clean_t, encoded_t
         if channel == "pitch":
             try:
-                both = fixed_length(AF.pitch_shift(torch.stack([clean_t, encoded_t]), RATE, severity),
-                                    clean_t.numel())
+                key = (float(severity), str(clean_t.device), clean_t.dtype)
+                ps = _TRAIN_PITCH_CACHE.get(key)
+                if ps is None:
+                    ps = AT.PitchShift(RATE, float(severity))
+                    _ = ps(torch.zeros(1, 1600, dtype=clean_t.dtype))
+                    ps.requires_grad_(False)
+                    ps = ps.to(device=clean_t.device).eval()
+                    _TRAIN_PITCH_CACHE[key] = ps
+                both = fixed_length(ps(torch.stack([clean_t, encoded_t])), clean_t.numel())
                 return both[0], both[1]
             except torch.OutOfMemoryError:
                 torch.cuda.empty_cache()
@@ -252,8 +262,19 @@ def _apply_pair(clean_t, encoded_t, channel, severity, settings):
                 apply_channel(encoded_t, channel, severity, settings))
 
 
+def _ms_stft_loss(clean, marked, windows):
+    total = 0.0
+    for n_fft, win in windows:
+        s1 = torch.stft(clean, n_fft, n_fft // 4, window=win, return_complex=True).abs()
+        s2 = torch.stft(marked, n_fft, n_fft // 4, window=win, return_complex=True).abs()
+        sc = (s1 - s2).norm(p="fro", dim=(-2, -1)) / (s1.norm(p="fro", dim=(-2, -1)) + 1e-8)
+        lm = F.l1_loss(torch.log(s1 + 1e-5), torch.log(s2 + 1e-5))
+        total = total + sc.mean() + lm
+    return total / len(windows)
+
+
 def train_step(adapter, tone_losses, batch, settings, variant_weights, channel_rng, payload_rng,
-               executor=None, use_bf16=False):
+               executor=None, use_bf16=False, stft_windows=None):
     wave = torch.stack([item[0] for item in batch]).to(adapter.device)
     metadata = [(item[1], item[2]) for item in batch]
     message = torch.randint(0, 2, (wave.shape[0], adapter.bits),
@@ -264,11 +285,13 @@ def train_step(adapter, tone_losses, batch, settings, variant_weights, channel_r
     pitch, tone, band = tone_losses(wave, marked_f32, metadata, variant_weights, use_bf16=use_bf16)
 
     channel_names = list(settings["train_channels"])
-    draws = []
-    for _ in range(wave.shape[0]):
-        ch = channel_rng.choice(channel_names)
-        sev = channel_rng.choice(settings["train_channels"][ch])
-        draws.append((ch, sev))
+    probs_map = settings.get("channel_probs")
+    if probs_map and len(channel_names) > 1:
+        ch_weights = [float(probs_map.get(c, 1.0)) for c in channel_names]
+        chosen_chs = channel_rng.choices(channel_names, weights=ch_weights, k=wave.shape[0])
+    else:
+        chosen_chs = [channel_rng.choice(channel_names) for _ in range(wave.shape[0])]
+    draws = [(ch, channel_rng.choice(settings["train_channels"][ch])) for ch in chosen_chs]
 
     # Dispatch CPU-bound codec/VC channels to threads while GPU-native pitch/resampling run on device
     cpu_channels = {"mp3", "opus", "voice_conversion"}
@@ -328,7 +351,17 @@ def train_step(adapter, tone_losses, batch, settings, variant_weights, channel_r
         positive_losses.append(detection + recover + clean_losses[item_idx])
 
     watermark = torch.stack(positive_losses).mean()
-    residual = (marked_f32 - wave).abs().mean()
+    diff = marked_f32 - wave
+    l1 = diff.abs().mean()
+    if settings.get("perceptual_fidelity") and stft_windows is not None:
+        stft_l = _ms_stft_loss(wave, marked_f32, stft_windows)
+        rms_sig = wave.pow(2).mean(dim=-1).sqrt()
+        rms_err = diff.pow(2).mean(dim=-1).sqrt()
+        snr_db = 20.0 * torch.log10((rms_sig + 1e-8) / (rms_err + 1e-8))
+        snr_pen = F.relu(float(settings.get("target_snr_db", 24.0)) - snr_db).mean()
+        residual = 15.0 * l1 + 4.0 * stft_l + 0.5 * snr_pen
+    else:
+        residual = l1
     return (watermark + variant_weights["residual"] * residual + variant_weights["f0"] * pitch
             + variant_weights["tone"] * tone + variant_weights["band"] * band)
 
@@ -344,6 +377,8 @@ def fit_watermark(args, clips, spans):
     settings = json.loads(args.settings.read_text(encoding="utf-8"))
     if settings.get("max_steps"):
         args.steps = min(args.steps, int(settings["max_steps"]))
+    if settings.get("lr"):
+        args.lr = float(settings["lr"])
     weights = {"residual": 0.2, "f0": 0.3, "tone": 0.3, "band": 0.3}
     weights.update(settings.get("weights", {}))
     for component in ("f0", "tone", "band", "residual"):
@@ -361,14 +396,19 @@ def fit_watermark(args, clips, spans):
         need_tone=bool(weights["tone"]),
         need_pitch=bool(weights["f0"] or weights["band"]),
     )
+    stft_windows = (
+        [(n, torch.hann_window(n, device=args.device)) for n in (256, 512, 1024)]
+        if settings.get("perceptual_fidelity") else None
+    )
     use_bf16 = (not args.no_bf16) and args.device.startswith("cuda") and torch.cuda.is_bf16_supported()
     if args.device.startswith("cuda"):
         torch.backends.cuda.matmul.allow_tf32 = True
         torch.backends.cudnn.allow_tf32 = True
         torch.backends.cudnn.benchmark = True
         torch.cuda.reset_peak_memory_stats()
-    print(f"Training watermark variant={args.variant} seed={args.seed} steps={args.steps} bf16={use_bf16}", flush=True)
-    opt = torch.optim.AdamW(list(adapter.generator.parameters()) + list(adapter.detector.parameters()), lr=args.lr)
+    print(f"Training watermark variant={args.variant} seed={args.seed} steps={args.steps} lr={args.lr} bf16={use_bf16}", flush=True)
+    params = list(adapter.generator.parameters()) + list(adapter.detector.parameters())
+    opt = torch.optim.AdamW(params, lr=args.lr, weight_decay=float(settings.get("weight_decay", 0.01)))
     data = Crops(clips, spans, args.seed)
     if not data:
         raise ValueError("Watermark training has no clips.")
@@ -402,7 +442,13 @@ def fit_watermark(args, clips, spans):
     iterator = iter(batches)
     executor = ThreadPoolExecutor(max_workers=args.aug_workers) if args.aug_workers > 1 else None
     try:
+        use_cosine = bool(settings.get("cosine_lr", False))
         for step in range(start_step, args.steps):
+            if use_cosine:
+                frac = step / max(args.steps - 1, 1)
+                cur_lr = args.lr * (0.2 + 0.8 * 0.5 * (1.0 + math.cos(math.pi * frac)))
+                for pg in opt.param_groups:
+                    pg["lr"] = cur_lr
             opt.zero_grad(set_to_none=True)
             acc_loss = 0.0
             for _ in range(args.accumulate):
@@ -411,11 +457,14 @@ def fit_watermark(args, clips, spans):
                     iterator = iter(batches)
                     batch = next(iterator)
                 loss = train_step(adapter, tone_losses, batch, settings, weights, channel_rng,
-                                  payload_rng, executor=executor, use_bf16=use_bf16) / args.accumulate
+                                  payload_rng, executor=executor, use_bf16=use_bf16,
+                                  stft_windows=stft_windows) / args.accumulate
                 if not torch.isfinite(loss):
                     raise FloatingPointError(f"Nonfinite loss at step {step}")
                 loss.backward()
                 acc_loss += float(loss.item())
+            if settings.get("grad_clip"):
+                torch.nn.utils.clip_grad_norm_(params, float(settings["grad_clip"]))
             opt.step()
             done = step + 1
             if args.log_every and done % args.log_every == 0:

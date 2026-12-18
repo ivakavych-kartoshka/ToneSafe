@@ -1,0 +1,22 @@
+\begin{table}[t]
+\centering\scriptsize
+\caption{\textbf{Matched ablations isolate each tone penalty.}
+Identity $\TER$ and four-family macro-BA (\%) across three seeds ($17,31,47$). Human $\TER$ is pending (\pending).}
+\label{tab:ablation}
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Vietnamese} & \multicolumn{2}{c}{Mandarin}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Variant & TER $\downarrow$ & BA $\uparrow$ & TER $\downarrow$ & BA $\uparrow$\\
+\midrule
+Full & $0.50{\pm}0.05$ & $88.26{\pm}0.52$ & $1.85{\pm}0.38$ & $88.21{\pm}0.30$ \\
+Drop $L_{F0}$ & $0.52{\pm}0.12$ & $88.43{\pm}0.40$ & $2.33{\pm}0.07$ & $88.41{\pm}0.41$ \\
+Drop $L_{\rm tone}$ & $0.61{\pm}0.05$ & $88.12{\pm}0.19$ & $2.63{\pm}0.15$ & $88.12{\pm}0.23$ \\
+Drop $L_{\rm band}$ & $0.50{\pm}0.14$ & $88.32{\pm}0.23$ & $1.89{\pm}0.04$ & $88.40{\pm}0.24$ \\
+Drop all tone & $0.53{\pm}0.07$ & $87.91{\pm}0.20$ & $2.52{\pm}0.28$ & $88.09{\pm}0.14$ \\
+Drop residual & $6.04{\pm}0.48$ & $\mathbf{90.57}{\pm}1.60$ & $12.01{\pm}0.89$ & $\mathbf{90.90}{\pm}1.38$ \\
+Drop aug. & $\mathbf{0.13}{\pm}0.22$ & $87.27{\pm}0.22$ & $\mathbf{0.20}{\pm}0.29$ & $87.29{\pm}0.15$ \\
+\bottomrule
+\end{tabular*}
+\end{table}

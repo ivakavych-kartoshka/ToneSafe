@@ -1,0 +1,20 @@
+\begin{table*}[t]
+\centering\footnotesize
+\caption{\textbf{Per-tone independent \texttt{pYIN} $F_0$ breakdown on 48 stratified human clips.}
+Reported as MAE (cents) / voicing loss (\%) per lexical tone across 2{,}870 Vietnamese voiced frames (24 clips; T1 level, T2 low-falling, T3 rising, T4 dipping, T5 creaky-rising, T6 glottalized-falling) and 2{,}724 Mandarin voiced frames (24 clips; T1--T4). ToneSafe eliminates voicing loss on glottalized Vietnamese T6 ($0.00\%$ vs.\ $3.34\%$ no-tone) and stays under $2.04$\,c MAE on Mandarin T1--T3, localizing octave jumps to steep falling Mandarin T4.}
+\label{tab:pyin_tone}
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccc|cccc@{}}
+\toprule
+& \multicolumn{6}{c|}{Vietnamese (MAE\,c / VLoss\,\%)} & \multicolumn{4}{c}{Mandarin (MAE\,c / VLoss\,\%)}\\
+\cmidrule(lr){2-7}\cmidrule(l){8-11}
+Method & T1 & T2 & T3 & T4 & T5 & T6 & T1 & T2 & T3 & T4\\
+\midrule
+AudioSeal & 1.00/0.38 & 0.45/1.63 & 0.96/0.44 & 0.90/0.00 & 0.39/0.77 & 0.64/2.63 & 0.99/1.07 & 0.86/0.17 & 0.64/0.14 & 2.28/2.93\\
+WavMark & 0.50/2.45 & 0.29/0.20 & 0.27/0.22 & 0.48/0.00 & 0.62/0.00 & 0.19/0.24 & 0.36/2.28 & 0.73/0.00 & 0.44/0.00 & 1.10/1.76\\
+ToneSafe (full) & 2.50/1.13 & 0.75/0.20 & 1.26/0.22 & 2.35/0.66 & 0.54/0.58 & 1.81/\textbf{0.00} & 2.04/1.48 & 1.15/0.00 & 0.81/0.14 & 99.21/11.29\\
+\quad Drop $L_{F0}$ & 2.72/1.13 & 1.04/0.41 & 1.11/0.22 & 2.59/0.66 & 0.50/0.58 & 1.32/0.48 & 3.07/1.48 & 2.85/0.00 & 1.29/0.14 & 127.1/13.49\\
+\quad Drop all tone & 2.50/0.75 & 0.55/0.61 & 1.31/0.22 & 2.11/0.87 & 0.74/0.58 & 1.75/3.34 & 3.24/2.55 & 2.38/0.00 & 1.04/0.14 & 98.67/9.82\\
+\bottomrule
+\end{tabular*}
+\end{table*}
